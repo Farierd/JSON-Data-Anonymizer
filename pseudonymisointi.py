@@ -1,5 +1,5 @@
 import json, secrets, os, tkinter as tk
-from tkinter import filedialog, messagebox
+from tkinter import filedialog, messagebox, ttk
 from pathlib import Path
 from openpyxl import load_workbook
 
@@ -60,76 +60,93 @@ def transform(source,target,fields,mapping,restore):
         wb.save(target)
 
 
-def choose_fields(names):
-    win=tk.Toplevel(root);win.title('Kentät ja tunnistesanat');win.geometry('900x560')
-    tk.Label(win,text='Valitse kentät ja kirjoita haluamasi tunnistesanat.').pack(pady=10)
-    tk.Label(win,text='Esimerkki: Etunimi → Nimi, Sähköposti → Sposti').pack()
-    frame=tk.Frame(win);frame.pack(fill='both',expand=True,padx=12,pady=8)
-    canvas=tk.Canvas(frame);scroll=tk.Scrollbar(frame,command=canvas.yview)
-    scroll.pack(side='right',fill='y');canvas.pack(side='left',fill='both',expand=True)
-    canvas.configure(yscrollcommand=scroll.set)
-    inner=tk.Frame(canvas);canvas.create_window((0,0),window=inner,anchor='nw')
-    inner.bind('<Configure>',lambda e:canvas.configure(scrollregion=canvas.bbox('all')))
-    rows=[];result={}
-    for i,name in enumerate(names):
-        selected=tk.BooleanVar();prefix=tk.StringVar(value='Data')
-        tk.Checkbutton(inner,text=name,variable=selected).grid(row=i,column=0,sticky='w')
-        tk.Entry(inner,textvariable=prefix,width=25).grid(row=i,column=1,padx=8,pady=3)
-        rows.append((name,selected,prefix))
-    def accept():
-        chosen={n:p.get().strip() for n,v,p in rows if v.get()}
-        if not chosen or any(not p or len(p)>64 or not p[0].isalpha() or not all(c.isalnum() or c=='_' for c in p) for p in chosen.values()):
-            messagebox.showerror('Tarkista kentät','Valitse kenttä. Tunnisteen tulee alkaa kirjaimella ja sisältää vain kirjaimia, numeroita tai alaviivoja (enintään 64 merkkiä).',parent=win);return
-        result.update(chosen);win.destroy()
-    tk.Button(win,text='Hyväksy',command=accept).pack(pady=8)
-    win.transient(root);win.grab_set();root.wait_window(win)
-    return result
-
-
-def run(restore=False):
-    try:
-        src=filedialog.askopenfilename(filetypes=[('JSON / Excel','*.json *.xlsx')]);
-        if not src:return
-        ext=Path(src).suffix.lower()
-        if ext not in ('.json','.xlsx'): raise ValueError('Valitse JSON tai XLSX.')
-        fields={}
-        if not restore:
-            if ext=='.json':
-                names=discover_json(json.loads(Path(src).read_text(encoding='utf-8-sig')))
-            else:
-                wb=load_workbook(src,read_only=True)
-                names={str(c.value) for ws in wb.worksheets for row in ws.iter_rows(min_row=1,max_row=1) for c in row if c.value is not None}
-                wb.close()
-            if not names: raise ValueError('Aineistossa ei ole käsiteltäviä kenttiä.')
-            fields=choose_fields(sorted(names))
-            if not fields:return
-        existing=restore or messagebox.askyesno('Avain','Käytetäänkö olemassa olevaa palautustiedostoa?')
-        key=(filedialog.askopenfilename(filetypes=[('Palautustiedosto','*.json')]) if existing else filedialog.asksaveasfilename(defaultextension='.json',filetypes=[('Palautustiedosto','*.json')]))
-        if not key:return
-        if not existing and not messagebox.askyesno("Tietoturva", "Palautustiedosto sisältää alkuperäiset tiedot salaamattomina. Jatketaanko?"):return
-        mapping=load_key(key) if existing else {}
-        target=filedialog.asksaveasfilename(defaultextension=ext,filetypes=[('Tulostiedosto','*'+ext)])
-        if not target:return
-        if Path(target).suffix.lower()!=ext:raise ValueError('Tulostiedoston tyypin pitää vastata lähtötiedostoa.')
-        if len({Path(p).resolve() for p in (src,key,target)})!=3:raise ValueError('Valitse kolme eri tiedostoa.')
-        temp=str(Path(target).with_name('.'+secrets.token_hex(8)+ext))
+class App:
+    def __init__(self, root):
+        self.root=root; self.rows=[]; self.loaded=''
+        root.title('Pseudonymisointi | JSON ja Excel'); root.geometry(f'{min(1050, root.winfo_screenwidth()-60)}x{min(740, root.winfo_screenheight()-100)}'); root.minsize(680,480)
+        style=ttk.Style(root); style.theme_use('clam'); style.configure('TButton',padding=7); style.configure('Title.TLabel',font=('Segoe UI',22,'bold')); style.configure('Section.TLabel',font=('Segoe UI',12,'bold'))
+        self.mode=tk.StringVar(value='mask'); self.src=tk.StringVar(); self.key=tk.StringVar(); self.target=tk.StringVar(); self.existing=tk.BooleanVar(); self.status=tk.StringVar(value='Valitse ensin aineisto.'); self.count=tk.StringVar()
+        main=ttk.Frame(root,padding=20); main.pack(fill='both',expand=True)
+        ttk.Label(main,text='Pseudonymisointi',style='Title.TLabel').pack(anchor='w')
+        ttk.Label(main,text='Paikallinen JSON- ja Excel-aineistojen käsittely').pack(anchor='w',pady=(0,12))
+        modes=ttk.Frame(main); modes.pack(fill='x')
+        for text,val in [('Satunnaista data','mask'),('Palauta data','restore')]: ttk.Radiobutton(modes,text=text,value=val,variable=self.mode,command=self.reset).pack(side='left',padx=(0,20))
+        files=ttk.LabelFrame(main,text='1  Aineisto ja tiedostot',padding=10); files.pack(fill='x',pady=10); files.columnconfigure(1,weight=1)
+        for i,(label,var,cmd) in enumerate([('Lähtötiedosto',self.src,self.pick_source),('Palautustiedosto',self.key,self.pick_key),('Tulostiedosto',self.target,self.pick_target)]):
+            ttk.Label(files,text=label).grid(row=i,column=0,sticky='w',padx=(0,12),pady=4); ttk.Entry(files,textvariable=var,state='readonly').grid(row=i,column=1,sticky='ew'); ttk.Button(files,text='Valitse…',command=cmd).grid(row=i,column=2,padx=(8,0))
+        self.reuse=ttk.Checkbutton(files,text='Käytä olemassa olevaa palautustiedostoa',variable=self.existing,command=lambda:self.key.set('')); self.reuse.grid(row=3,column=1,sticky='w',pady=4)
+        self.fields=ttk.LabelFrame(main,text='2  Kentät ja tunnistesanat',padding=10); self.fields.pack(fill='both',expand=True)
+        bar=ttk.Frame(self.fields); bar.pack(fill='x'); ttk.Button(bar,text='Valitse kaikki',command=lambda:self.select_all(True)).pack(side='left'); ttk.Button(bar,text='Poista valinnat',command=lambda:self.select_all(False)).pack(side='left',padx=6); ttk.Label(bar,textvariable=self.count).pack(side='right')
+        ttk.Label(self.fields,text='Valitse muutettavat kentät. Tunnistesanan perään lisätään 12 satunnaista numeroa.').pack(anchor='w',pady=6)
+        area=ttk.Frame(self.fields); area.pack(fill='both',expand=True)
+        self.canvas=tk.Canvas(area,height=120,highlightthickness=0,background='#ffffff'); self.canvas.pack(side='left',fill='both',expand=True)
+        scroll=ttk.Scrollbar(area,orient='vertical',command=self.canvas.yview); scroll.pack(side='right',fill='y'); self.canvas.configure(yscrollcommand=scroll.set)
+        self.inner=ttk.Frame(self.canvas,padding=6); self.window=self.canvas.create_window((0,0),window=self.inner,anchor='nw'); self.inner.bind('<Configure>',lambda e:self.canvas.configure(scrollregion=self.canvas.bbox('all'))); self.canvas.bind('<Configure>',lambda e:self.canvas.itemconfigure(self.window,width=e.width)); self.inner.columnconfigure(1,weight=1)
+        self.canvas.bind('<MouseWheel>',lambda e:self.canvas.yview_scroll(int(-e.delta/120),'units'))
+        footer=ttk.Frame(main); footer.pack(side='bottom',fill='x',pady=(12,0),before=self.fields); ttk.Label(footer,text='3  Suorita käsittely',style='Section.TLabel').pack(anchor='w'); ttk.Label(footer,text='Huom: palautustiedosto sisältää alkuperäiset tiedot salaamattomina.',foreground='#9a3412',wraplength=700).pack(anchor='w',pady=5)
+        self.go=ttk.Button(footer,text='Satunnaista ja tallenna',command=self.execute); self.go.pack(side='bottom',fill='x',pady=(4,0)); ttk.Label(footer,textvariable=self.status,wraplength=550).pack(anchor='w',fill='x')
+        self.render([])
+    def reset(self):
+        self.src.set(''); self.key.set(''); self.target.set(''); self.loaded=''; self.existing.set(self.mode.get()=='restore'); self.reuse.configure(state='disabled' if self.existing.get() else 'normal'); self.go.configure(text='Palauta ja tallenna' if self.existing.get() else 'Satunnaista ja tallenna'); self.render([]); self.status.set('Valitse ensin aineisto.')
+    def render(self,names):
+        for w in self.inner.winfo_children(): w.destroy()
+        self.rows=[]
+        for col,text in enumerate(['Valitse','Kenttä / sarake','Tunnistesana','Esimerkkitunniste']): ttk.Label(self.inner,text=text,font=('Segoe UI',10,'bold')).grid(row=0,column=col,sticky='w',padx=6,pady=5)
+        for i,name in enumerate(names,1):
+            checked=tk.BooleanVar(); prefix=tk.StringVar(value='Data'); example=tk.StringVar(value='Data123456789012')
+            ttk.Checkbutton(self.inner,variable=checked,command=self.update_count).grid(row=i,column=0); ttk.Label(self.inner,text=name,wraplength=370).grid(row=i,column=1,sticky='w',padx=6,pady=4); ttk.Entry(self.inner,textvariable=prefix,width=19).grid(row=i,column=2,padx=6); ttk.Label(self.inner,textvariable=example,wraplength=200).grid(row=i,column=3,sticky='w',padx=6)
+            prefix.trace_add('write',lambda *_,p=prefix,x=example:x.set(p.get()+'123456789012')); self.rows.append((name,checked,prefix))
+        if not names: ttk.Label(self.inner,text='Palautus ei vaadi kenttävalintoja.' if self.mode.get()=='restore' else 'Kentät ilmestyvät tähän, kun valitset aineiston.').grid(row=1,column=0,columnspan=4,sticky='w',pady=15)
+        self.update_count(); self.canvas.yview_moveto(0)
+    def update_count(self): self.count.set(f'{sum(v.get() for _,v,_ in self.rows)} / {len(self.rows)} valittu')
+    def select_all(self,value):
+        for _,v,_ in self.rows:v.set(value)
+        self.update_count()
+    def pick_source(self):
+        p=filedialog.askopenfilename(filetypes=[('JSON / Excel','*.json *.xlsx')]);
+        if not p:return
         try:
-            transform(src,temp,fields,mapping,restore)
+            ext=Path(p).suffix.lower(); names=set()
+            if ext not in ('.json','.xlsx'):raise ValueError('Valitse JSON tai XLSX.')
+            if self.mode.get()=='mask':
+                if ext=='.json':names=discover_json(json.loads(Path(p).read_text(encoding='utf-8-sig')))
+                else:
+                    wb=load_workbook(p,read_only=True)
+                    try:names={str(c.value) for ws in wb.worksheets for row in ws.iter_rows(min_row=1,max_row=1) for c in row if c.value is not None}
+                    finally:wb.close()
+                if not names:raise ValueError('Aineistossa ei ole kenttiä.')
+            self.src.set(p); self.loaded=p; self.target.set(''); self.render(sorted(names)); self.status.set('Aineisto valittu. Määritä loput tiedostot ja kentät.')
+        except Exception as e:messagebox.showerror('Virhe',str(e),parent=self.root)
+    def pick_key(self):
+        opts=dict(filetypes=[('JSON','*.json')]); p=filedialog.askopenfilename(**opts) if self.existing.get() else filedialog.asksaveasfilename(defaultextension='.json',initialfile='palautus.json',**opts)
+        if p:self.key.set(p)
+    def pick_target(self):
+        if not self.src.get():messagebox.showinfo('Valitse aineisto','Valitse ensin lähtötiedosto.');return
+        src=Path(self.src.get()); suffix='_palautettu' if self.mode.get()=='restore' else '_random'; p=filedialog.asksaveasfilename(defaultextension=src.suffix,initialfile=src.stem+suffix+src.suffix,filetypes=[('Tulostiedosto','*'+src.suffix)])
+        if p:self.target.set(p)
+    def execute(self):
+        temp=kt=None
+        try:
+            src,key,target=self.src.get(),self.key.get(),self.target.get(); restore=self.mode.get()=='restore'
+            if not all((src,key,target)):raise ValueError('Valitse kaikki kolme tiedostoa.')
+            if len({Path(p).resolve() for p in (src,key,target)})!=3:raise ValueError('Valitse kolme eri tiedostoa.')
+            ext=Path(src).suffix.lower()
+            if Path(target).suffix.lower()!=ext or Path(key).suffix.lower()!='.json':raise ValueError('Tarkista tiedostopäätteet.')
+            fields={n:p.get().strip() for n,v,p in self.rows if v.get()}
+            if not restore and (not fields or any(not p or len(p)>64 or not p[0].isalpha() or not all(c.isalnum() or c=='_' for c in p) for p in fields.values())):raise ValueError('Valitse kentät. Tunnistesanan tulee alkaa kirjaimella ja sisältää vain kirjaimia, numeroita tai alaviivoja (enintään 64 merkkiä).')
+            if not restore and not messagebox.askyesno('Vahvista','Palautustiedosto sisältää alkuperäiset tiedot salaamattomina. Jatketaanko?',parent=self.root):return
+            if Path(target).exists() and not messagebox.askyesno('Korvaa tiedosto','Tulostiedosto on olemassa. Korvataanko se?',parent=self.root):return
+            if not self.existing.get() and Path(key).exists() and not messagebox.askyesno('Korvaa palautustiedosto','Vanha palautustiedosto korvataan. Jatketaanko?',parent=self.root):return
+            self.status.set('Käsitellään aineistoa…'); self.go.configure(state='disabled'); self.root.update_idletasks()
+            mapping=load_key(key) if self.existing.get() else {}; temp=str(Path(target).with_name('.'+secrets.token_hex(8)+ext)); transform(src,temp,fields,mapping,restore)
             if not restore:
-                kt=key+'.'+secrets.token_hex(8)+'.tmp'
-                try:save_key(kt,mapping);os.replace(kt,key)
-                finally:
-                    if os.path.exists(kt):os.remove(kt)
-            os.replace(temp,target)
+                kt=key+'.'+secrets.token_hex(8)+'.tmp'; save_key(kt,mapping); os.replace(kt,key)
+            os.replace(temp,target); self.status.set('Valmis – tiedosto tallennettu.'); messagebox.showinfo('Valmis',f'Tiedosto tallennettu:\n{target}',parent=self.root)
+        except Exception as e:self.status.set('Käsittely epäonnistui.'); messagebox.showerror('Virhe',str(e),parent=self.root)
         finally:
-            if os.path.exists(temp):os.remove(temp)
-        messagebox.showinfo('Valmis','Tiedosto tallennettu.')
-    except Exception as e:messagebox.showerror('Virhe',str(e) or 'Palautustiedoston avaaminen epäonnistui.')
+            for p in (temp,kt):
+                if p and os.path.exists(p):os.remove(p)
+            self.go.configure(state='normal')
 
 if __name__=='__main__':
-    root=tk.Tk();root.title('JSON / Excel – pseudonymisointi');root.geometry('480x240')
-    tk.Label(root,text='Paikallinen pseudonymisointi',font=('Arial',18)).pack(pady=20)
-    tk.Button(root,text='Satunnaista JSON tai Excel',command=run,width=35).pack(pady=8)
-    tk.Button(root,text='Palauta alkuperäiset arvot',command=lambda:run(True),width=35).pack(pady=8)
-    tk.Label(root,text='Säilytä salaamaton palautustiedosto erillään.').pack(pady=12)
-    root.mainloop()
+    root=tk.Tk(); App(root); root.mainloop()
