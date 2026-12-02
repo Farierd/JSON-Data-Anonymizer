@@ -28,3 +28,6 @@ Kenttäkohtaiset menetelmät: satunnainen ja juokseva tunniste (palautettavat), 
 Käsittelyprofiilit tallentavat kenttävalinnat, menetelmät, tunnistesanat ja numerosarjan pituuden selaimen localStorageen. Profiilit voi viedä ja tuoda JSON-tiedostona. Tallennus on selain- ja osoitekohtainen; käytä vientiä varmuuskopiona. Profiilin käyttö korvaa valinnat, kohdistaa ne täsmällisiin kenttänimiin ja jättää uudet kentät valitsematta. Profiili ei sisällä aineistoa tai palautuskarttaa, mutta kenttänimet ja itse kirjoitetut vakioarvot voivat olla luottamuksellisia.
 
 Sivuvalikossa ovat käsittely, palautus, profiilit, raportti ja ohjeet. Hallintasivuille siirtyminen säilyttää nykyisen aineiston; käsittelyn ja palautuksen välillä vaihtaminen tyhjentää työtilan. Raportti näyttää viimeisimmän onnistuneen käsittelyn nykyisessä työtilassa.
+
+## v7.3: Tiedostomuunnokset
+Avaa Tiedostomuunnokset, valitse JSON tai XLSX ja lataa muunnettu tiedosto. Sisäkkäiset JSON-arvot tallennetaan Exceliin tekstinä. Excelin välilehdet ovat JSON-objektin avaimia. Muunnos ei ole häviötön eikä pseudonymisoi. Katso Ohjeet-välilehti.

@@ -341,10 +341,10 @@ function showPage(next) {
     q('#sourcepanel').hidden=!work; q('#fields').hidden=!work||mode==='restore'; q('#resultpanel').hidden=!work;
     q('#preview').hidden=!work||!cached;
     q('#report').hidden=!(reportReady&&(work||next==='reports'));
-    q('#profilespanel').hidden=next!=='profiles'; q('#reportempty').hidden=next!=='reports'||reportReady; q('#helppanel').hidden=next!=='help';
+    q('#convertpanel').hidden=next!=='convert'; q('#profilespanel').hidden=next!=='profiles'; q('#reportempty').hidden=next!=='reports'||reportReady; q('#helppanel').hidden=next!=='help';
     q('#run').hidden=!work; q('#prev').hidden=!work||mode==='restore';
-    q('#heading').textContent=({mask:'Käsittele aineistoa',restore:'Palauta alkuperäinen data',profiles:'Käsittelyprofiilit',reports:'Käsittelyraportti',help:'Ohjeet'})[next];
-    for(const [id,target] of Object.entries({mask:'mask',restore:'restore',profilesnav:'profiles',reportsnav:'reports',helpnav:'help'})) { const el=q('#'+id); el.classList.toggle('active',target===next); if(target===next) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current'); }
+    q('#heading').textContent=({mask:'Käsittele aineistoa',restore:'Palauta alkuperäinen data',profiles:'Käsittelyprofiilit',reports:'Käsittelyraportti',help:'Ohjeet',convert:'Tiedostomuunnokset'})[next];
+    for(const [id,target] of Object.entries({mask:'mask',restore:'restore',profilesnav:'profiles',reportsnav:'reports',helpnav:'help',convertnav:'convert'})) { const el=q('#'+id); el.classList.toggle('active',target===next); if(target===next) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current'); }
 }
 q('#profilesnav').onclick=()=>showPage('profiles');
 q('#reportsnav').onclick=()=>showPage('reports');
@@ -356,3 +356,54 @@ q('#exportprofiles').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.str
 q('#importprofiles').onchange=async e=>{try {const f=e.target.files[0];if(!f)return;if(f.size>2*1024*1024)throw Error('Profiilitiedosto liian suuri.');const data=JSON.parse(await f.text());if(data.version!==1)throw Error('Tuntematon profiiliversio.');const incoming=validateProfiles(data.profiles);if(!confirm('Tuodaanko profiilit? Samannimiset profiilit korvataan.'))return;persist([...profiles.filter(p=>!incoming.some(x=>x.name===p.name)),...incoming]);status('Profiilit tuotu.');}catch(err){status(err.message);}finally{e.target.value='';}};
 try { profiles=validateProfiles(JSON.parse(localStorage.getItem(profileKey)||'[]')); } catch(e) { status('Tallennettuja profiileja ei voitu lukea.'); }
 renderProfiles(); showPage('mask');
+
+let conversionUrl = null;
+function clearConversion() {
+    if (conversionUrl) URL.revokeObjectURL(conversionUrl);
+    conversionUrl = null;
+    q('#convertresult').replaceChildren();
+}
+q('#convertnav').onclick = () => showPage('convert');
+q('#convertfile').onchange = () => {
+    clearConversion();
+    const f = q('#convertfile').files[0];
+    const target = f?.name.toLowerCase().endsWith('.xlsx') ? '.json' : '.xlsx';
+    q('#convertdirection').textContent = f ? (target === '.json' ? 'Excel → JSON' : 'JSON → Excel') : '';
+    q('#convertname').value = f ? f.name.replace(/\.[^.]+$/, '') + target : '';
+    q('#convertstatus').textContent = '';
+};
+q('#convertgo').onclick = async () => {
+    if (busy) return;
+    clearConversion();
+    const f = q('#convertfile').files[0];
+    if (!f || !/\.(json|xlsx)$/i.test(f.name) || f.size > 20*1024*1024) {
+        q('#convertstatus').textContent = 'Valitse enintään 20 Mt JSON tai XLSX.';
+        return;
+    }
+    busy = true;
+    document.querySelectorAll('button,input,select').forEach(e => e.disabled = true);
+    q('#convertstatus').textContent = 'Muunnetaan…';
+    try {
+        const source = f.name.toLowerCase().endsWith('.xlsx') ? '.xlsx' : '.json';
+        const r = await fetch('/api', {method:'POST', headers:{'Content-Type':'application/json','X-DataMask-Token':q('meta[name=token]').content}, body:JSON.stringify({action:'convert',ext:source,data:await read(f)})});
+        const j = await r.json();
+        if (!r.ok) throw Error(j.error || 'Muunnos epäonnistui.');
+        const bytes = Uint8Array.from(atob(j.data), c => c.charCodeAt(0));
+        conversionUrl = URL.createObjectURL(new Blob([bytes], {type:j.ext === '.json' ? 'application/json' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+        const a = document.createElement('a');
+        a.href = conversionUrl;
+        a.download = (q('#convertname').value.trim().replace(/\.(json|xlsx)$/i,'') || 'muunnettu') + j.ext;
+        a.textContent = 'Lataa muunnettu tiedosto';
+        q('#convertresult').append(a);
+        q('#convertstatus').textContent = 'Muunnos valmis. Tietueita: ' + j.count;
+    } catch (e) { q('#convertstatus').textContent = e.message; }
+    finally {
+        busy = false;
+        document.querySelectorAll('button,input,select').forEach(e => e.disabled = false);
+        q('#rows').querySelectorAll('tr').forEach(tr => {
+            const [check, method, prefix] = tr.querySelectorAll('input,select');
+            method.disabled = !check.checked;
+            prefix.disabled = !check.checked || !['random','sequence','fixed'].includes(method.value);
+        });
+    }
+};
