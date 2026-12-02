@@ -320,3 +320,16 @@ pre {
         grid-template-columns: 1fr;
     }
 }
+
+#reportrows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+#reportrows dd {
+    margin: 0;
+    font-weight: bold;
+}
+#rows select {
+    max-width: 220px;
+}

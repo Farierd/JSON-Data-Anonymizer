@@ -26,6 +26,7 @@ function clearLinks() {
     urls.forEach(URL.revokeObjectURL);
     urls = [];
     q('#downloads').replaceChildren();
+    q('#report').hidden = true;
 }
 function lock(v) {
     busy = v;
@@ -34,14 +35,14 @@ function lock(v) {
         render();
 }
 function example(f) {
-    return f.prefix + '1234567890123456'.slice(0, +q('#digits').value);
+    return ({mask:'M****', fixed:f.prefix, remove:'Poistetaan', empty:'Tyhjä', keep:'Ei muuteta', sequence:f.prefix + '1'.padStart(+q('#digits').value,'0'), random:f.prefix + '1234567890123456'.slice(0,+q('#digits').value)})[f.method];
 }
 function render() {
     q('#rows').replaceChildren();
     for (const f of fields) {
         if (!f.name.toLowerCase().includes(q('#search').value.toLowerCase()))
             continue;
-        let tr = document.createElement('tr'), cells = Array.from({ length: 5 }, () => tr.appendChild(document.createElement('td'))), c = document.createElement('input'), p = document.createElement('input');
+        let tr = document.createElement('tr'), cells = Array.from({ length: 6 }, () => tr.appendChild(document.createElement('td'))), c = document.createElement('input'), p = document.createElement('input');
         c.type = 'checkbox';
         c.checked = f.on;
         c.setAttribute('aria-label', f.name);
@@ -52,15 +53,25 @@ function render() {
         cells[0].append(c);
         cells[1].textContent = f.name;
         cells[2].textContent = f.suggestion?.reason || 'Ei ehdotusta';
-        cells[3].append(p);
-        cells[4].textContent = f.on ? example(f) : 'Ei muuteta';
+        const method = document.createElement('select');
+        for (const [value, label] of Object.entries({random:'Satunnainen (palautettava)',sequence:'Juokseva (palautettava)',mask:'Peitä (ei palautusta)',fixed:'Vakioarvo (ei palautusta)',remove:'Poista (ei palautusta)',empty:'Tyhjennä (ei palautusta)',keep:'Säilytä'})) {
+            method.add(new Option(label,value));
+        }
+        method.value = f.method;
+        method.disabled = !f.on || busy;
+        method.setAttribute('aria-label','Menetelmä '+f.name);
+        method.onchange = () => { f.method = method.value; render(); };
+        cells[3].append(method);
+        p.disabled = !f.on || busy || !['random','sequence','fixed'].includes(f.method);
+        cells[4].append(p);
+        cells[5].textContent = f.on ? example(f) : 'Ei muuteta';
         c.onchange = () => {
             f.on = c.checked;
             render();
         };
         p.oninput = () => {
             f.prefix = p.value;
-            cells[4].textContent = example(f);
+            cells[5].textContent = example(f);
             preview();
         };
         q('#rows').append(tr);
@@ -106,7 +117,7 @@ async function load(f) {
         encoded = await read(f);
         if (mode === 'mask') {
             let j = await api('inspect');
-            fields = j.fields.map(name => ({ name, prefix: j.suggestions[name]?.prefix || 'Data', suggestion: j.suggestions[name], on: false }));
+            fields = j.fields.map(name => ({ name, prefix: j.suggestions[name]?.prefix || 'Data', suggestion: j.suggestions[name], on: false, method: 'random' }));
         }
         q('#filename').textContent = f.name;
         q('#output').value = f.name.replace(/\.[^.]+$/, '') + (mode === 'mask' ? '_random' : '_palautettu') + ext();
@@ -167,6 +178,7 @@ q('#suggest').onclick = () => {
         if (f.suggestion) {
             f.on = true;
             f.prefix = f.suggestion.prefix;
+            f.method = 'random';
         }
     });
     render();
@@ -179,7 +191,7 @@ async function options() {
             throw Error('Palautustiedosto liian suuri.');
         mapping = JSON.parse(await k.text());
     }
-    return { mapping, fields: Object.fromEntries(fields.filter(f => f.on).map(f => [f.name, f.prefix.trim()])), digits: +q('#digits').value };
+    return { mapping, fields: Object.fromEntries(fields.filter(f => f.on).map(f => [f.name, {method:f.method,value:f.method === 'fixed' ? f.prefix : f.prefix.trim()}])), digits: +q('#digits').value };
 }
 q('#prev').onclick = async () => {
     if (busy || !file)
@@ -227,7 +239,8 @@ q('#run').onclick = async () => {
         }
         if (mode === 'mask' && !confirm('Palautustiedosto sisältää alkuperäiset tiedot salaamattomina. Jatketaanko?'))
             return;
-        let opts = { mapping, fields: Object.fromEntries(fields.filter(f => f.on).map(f => [f.name, f.prefix.trim()])), digits: +q('#digits').value };
+        if (mode === 'mask' && fields.some(f => f.on && ['mask','fixed','remove','empty'].includes(f.method)) && !confirm('Valitut peruuttamattomat menetelmät eivät ole palautettavissa. Jatketaanko?')) return;
+        let opts = { mapping, fields: Object.fromEntries(fields.filter(f => f.on).map(f => [f.name, {method:f.method,value:f.method === 'fixed' ? f.prefix : f.prefix.trim()}])), digits: +q('#digits').value };
         let j = mode === 'mask' && cached?.signature === JSON.stringify(opts) ? cached.result : await api(mode, opts);
         let name = q('#output').value.trim();
         if (!name.toLowerCase().endsWith(ext()))
@@ -235,7 +248,17 @@ q('#run').onclick = async () => {
         link(new Blob([Uint8Array.from(atob(j.data), c => c.charCodeAt(0))]), name, 'Lataa tulostiedosto');
         if (mode === 'mask')
             link(new Blob([JSON.stringify(j.mapping, null, 2)], { type: 'application/json' }), 'palautus.json', 'Lataa palautustiedosto');
-        status('Valmis: ' + j.count + ' arvoa käsitelty. Lataa tiedostot yllä olevista linkeistä.');
+        const report = j.report;
+        const labels = {records:'Tietueita / Excel-rivejä',changed:'Käsiteltyjä arvoja',unique_tokens:'Yksilöllisiä tunnisteita',new_tokens:'Uusia tunnisteita',reused_tokens:'Uudelleen käytettyjä tunnisteita',errors:'Virheitä',seconds:'Käsittelyaika (s)'};
+        q('#reportrows').replaceChildren();
+        for (const [key,label] of Object.entries(labels)) {
+            const dt=document.createElement('dt'), dd=document.createElement('dd');
+            dt.textContent=label; dd.textContent=report[key]; q('#reportrows').append(dt,dd);
+        }
+        q('#methodreport').textContent=Object.entries(report.methods).map(([k,v])=>({random:'Satunnainen',sequence:'Juokseva',mask:'Peitetty',fixed:'Vakioarvo',remove:'Poistettu',empty:'Tyhjennetty',restore:'Palautettu'}[k]||k)+': '+v).join(' · ');
+        q('#report').hidden=false;
+        link(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),'kasittelyraportti.json','Lataa käsittelyraportti');
+        status('Valmis: '  + j.count + ' arvoa käsitelty. Lataa tiedostot yllä olevista linkeistä.');
         q('#downloads').scrollIntoView({ block: 'nearest' });
     }
     catch (e) {

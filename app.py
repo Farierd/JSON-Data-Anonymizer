@@ -1,3 +1,5 @@
+import time
+from collections import Counter
 import re, json, secrets, io, zipfile, base64, webbrowser, threading
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -33,47 +35,97 @@ def leaves(data,ext):
                 for c in row:
                     if c.data_type!='f' and c.value is not None: yield str(ws.cell(1,c.column).value),c.value
 
-def process(data,ext,fields,mapping,restore,digits):
-    reverse={}
-    for k,t in mapping.items():
-        pair=json.loads(k)
-        if not isinstance(pair,list) or len(pair)!=2 or not isinstance(pair[0],str) or not isinstance(t,str) or t in reverse: raise ValueError('Virheellinen palautustiedosto.')
-        reverse[t]=pair[1]
-    occupied={v for _,v in leaves(data,ext) if isinstance(v,str)}
-    if not restore and occupied.intersection(reverse): raise ValueError('Aineistossa on jo palautustiedoston tunnisteita. Käytä alkuperäistä aineistoa.')
-    changed=0
-    def change(v,p):
-        nonlocal changed
+def process(data, ext, fields, mapping, restore, digits):
+    reverse = {}
+    for k, t in mapping.items():
+        pair = json.loads(k)
+        if not isinstance(pair, list) or len(pair) not in (2, 3) or not isinstance(pair[0], str) or not isinstance(t, str) or t in reverse:
+            raise ValueError('Virheellinen palautustiedosto.')
+        reverse[t] = pair[1]
+    occupied = {v for _, v in leaves(data, ext) if isinstance(v, str)}
+    if not restore and occupied.intersection(reverse):
+        raise ValueError('Aineistossa on jo palautustiedoston tunnisteita.')
+    counts = Counter()
+    used = set()
+    created = reused = 0
+    sequences = Counter()
+    removed = object()
+    def irreversible(v, rule):
+        method = rule['method']
+        if method == 'remove': return removed
+        if method == 'empty': return ''
+        if method == 'fixed': return rule['value']
+        text = str(v)
+        return text[:1] + '*' * max(1, len(text)-1) if text else ''
+    # Reserve irreversible outputs so they cannot accidentally restore as tokens.
+    if not restore:
+        for path, v in leaves(data, ext):
+            rule = fields.get(path)
+            if v is not None and rule and rule['method'] in ('mask','fixed','empty','remove'):
+                value = irreversible(v, rule)
+                if isinstance(value, str):
+                    if value in reverse: raise ValueError('Korvausarvo osuu palautustunnisteeseen.')
+                    occupied.add(value)
+    def change(v, path):
+        nonlocal created, reused
         if restore:
-            if isinstance(v,str) and v in reverse: changed+=1; return reverse[v]
+            if isinstance(v, str) and v in reverse:
+                counts['restore'] += 1
+                used.add(v)
+                return reverse[v]
             return v
-        if p not in fields or v is None:return v
-        if not isinstance(v,(str,int,float,bool)):raise ValueError('Valittu kenttä sisältää tukemattoman tietotyypin.')
-        prefix=fields[p]; k=json.dumps([prefix,v],ensure_ascii=False)
+        rule = fields.get(path)
+        if not rule or rule['method'] == 'keep': return v
+        method = rule['method']
+        if v is None and method != 'remove': return v
+        if method not in ('random','sequence'):
+            result = irreversible(v, rule)
+            if result is removed or result != v: counts[method] += 1
+            return result
+        if not isinstance(v, (str,int,float,bool)):
+            raise ValueError('Valittu kenttä sisältää tukemattoman tietotyypin.')
+        prefix = rule['value']
+        k = json.dumps([prefix,v] if method == 'random' else [prefix,v,'sequence'], ensure_ascii=False)
         if k not in mapping:
             for _ in range(10000):
-                t=prefix+str(secrets.randbelow(10**digits)).zfill(digits)
-                if t not in reverse and t not in occupied:break
-            else:raise ValueError('Tunnisteet loppuivat. Valitse pidempi numerosarja.')
-            mapping[k]=t;reverse[t]=v
-        changed+=1;return mapping[k]
-    if ext=='.json':
-        def walk(v,p=()):
-            if isinstance(v,dict):return {k:walk(x,p+(k,)) for k,x in v.items()}
-            if isinstance(v,list):return [walk(x,p+(None,)) for x in v]
+                if method == 'sequence':
+                    sequences[prefix] += 1
+                    n = sequences[prefix]
+                    if n >= 10**digits: raise ValueError('Juoksevat tunnisteet loppuivat.')
+                else: n = secrets.randbelow(10**digits)
+                t = prefix + str(n).zfill(digits)
+                if t not in reverse and t not in occupied: break
+            else: raise ValueError('Tunnisteet loppuivat. Valitse pidempi numerosarja.')
+            mapping[k] = t
+            reverse[t] = v
+            created += 1
+        else: reused += 1
+        used.add(mapping[k])
+        counts[method] += 1
+        return mapping[k]
+    if ext == '.json':
+        def walk(v, p=()):
+            if isinstance(v, dict):
+                return {k:y for k,x in v.items() if (y:=walk(x,p+(k,))) is not removed}
+            if isinstance(v, list):
+                return [y for x in v if (y:=walk(x,p+(None,))) is not removed]
             return change(v,label(p))
-        raw=json.dumps(walk(data),ensure_ascii=False,indent=2).encode()
+        records = len(data) if isinstance(data,list) else 1
+        raw = json.dumps(walk(data),ensure_ascii=False,indent=2).encode()
     else:
+        records = sum(max(0,ws.max_row-1) for ws in data.worksheets)
         for ws in data.worksheets:
             for row in ws.iter_rows(min_row=2):
                 for c in row:
-                    if c.data_type=='f' or c.value is None:continue
-                    p=str(ws.cell(1,c.column).value)
-                    if restore or p in fields:
-                        c.value=change(c.value,p)
-                        if isinstance(c.value,str):c.data_type='s'
-        out=io.BytesIO();data.save(out);raw=out.getvalue();data.close()
-    return raw,changed
+                    if c.data_type == 'f' or c.value is None: continue
+                    path = str(ws.cell(1,c.column).value)
+                    if restore or path in fields:
+                        value = change(c.value,path)
+                        c.value = None if value is removed or value == '' else value
+                        if isinstance(c.value,str): c.data_type = 's'
+        out = io.BytesIO(); data.save(out); raw = out.getvalue(); data.close()
+    report = {'records':records,'changed':sum(counts.values()),'unique_tokens':len(used),'new_tokens':created,'reused_tokens':reused,'methods':dict(counts),'errors':0,'format':ext,'operation':'restore' if restore else 'mask'}
+    return raw, report
 
 def suggest(path, values):
     name=re.sub(r'[^a-z0-9]', '', path.lower().translate(str.maketrans('äöå','aoa')))
@@ -107,17 +159,27 @@ def handle(req):
         suggestions={p:r for p in fields if (r:=suggest(p,samples[p]))}
         if ext=='.xlsx':data.close()
         return {'fields':fields,'suggestions':suggestions}
-    restore=req['action']=='restore';fields=req.get('fields',{});digits=int(req.get('digits',12));mapping=req.get('mapping',{})
-    if not isinstance(mapping,dict):raise ValueError('Virheellinen palautustiedosto.')
-    if not restore and (not fields or digits not in (6,8,12,16) or any(not p or len(p)>64 or not p[0].isalpha() or not all(c.isalnum() or c=='_' for c in p) for p in fields.values())):raise ValueError('Valitse kentät ja kelvolliset tunnistesanat (kirjain alussa, enintään 64 merkkiä).')
+    restore=req['action']=='restore'; fields=req.get('fields',{}); digits=int(req.get('digits',12)); mapping=req.get('mapping',{})
+    if not isinstance(mapping,dict): raise ValueError('Virheellinen palautustiedosto.')
+    if not restore:
+        if not isinstance(fields,dict) or not fields or digits not in (6,8,12,16): raise ValueError('Valitse kentät ja numerosarjan pituus.')
+        fields={k:({'method':'random','value':v} if isinstance(v,str) else v) for k,v in fields.items()}
+        for rule in fields.values():
+            if not isinstance(rule,dict) or rule.get('method') not in ('random','sequence','mask','fixed','remove','empty','keep') or not isinstance(rule.get('value'),str): raise ValueError('Virheellinen käsittelysääntö.')
+            v=rule['value']
+            if rule['method'] in ('random','sequence') and (not v or len(v)>64 or not v[0].isalpha() or not all(c.isalnum() or c=='_' for c in v)): raise ValueError('Virheellinen tunnistesana.')
+            if rule['method']=='fixed' and len(v)>32767: raise ValueError('Vakioarvo liian pitkä.')
     before=display_sample(data,ext) if req['action']=='preview' else None
-    raw,count=process(data,ext,fields,mapping,restore,digits)
+    started=time.perf_counter()
+    raw,report=process(data,ext,fields,mapping,restore,digits)
+    report['seconds']=round(time.perf_counter()-started,4)
+    result={'data':base64.b64encode(raw).decode(),'mapping':mapping if not restore else None,'count':report['changed'],'report':report}
     if before is not None:
-        result=parse(raw,ext)
-        after=display_sample(result,ext)
-        if ext=='.xlsx':result.close()
-        return {'before':before,'after':after,'mapping':mapping,'count':count,'data':base64.b64encode(raw).decode()}
-    return {'data':base64.b64encode(raw).decode(),'mapping':mapping if not restore else None,'count':count}
+        parsed=parse(raw,ext)
+        result.update(before=before,after=display_sample(parsed,ext))
+        if ext=='.xlsx': parsed.close()
+    return result
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def send(self,body,typ,status=200):

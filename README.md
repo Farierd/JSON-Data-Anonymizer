@@ -19,3 +19,6 @@ Palautustiedosto on salaamaton. Älä käytä oikeita henkilötietoja ennen orga
 
 ## Versio 7.0
 Kenttien tunnistus ehdottaa tunnistesanoja nimen ja enintaan 100 ei-tyhjan arvon perusteella. Valitse ehdotukset -painike ottaa ehdotukset kayttoon. Tarkista aina kaikki kentat itse. Esikatselu kasittelee koko aineiston ja nayttaa rajatun otoksen ennen ja jalkeen. JSON-listasta naytetaan enintaan 10 alkiota, Excelista enintaan 5 valilehtea, 11 rivia ja 50 saraketta; tekstia rajataan 30 000 merkkiin. Esikatselu voi sisaltaa henkilötietoja. Muuttamattomilla asetuksilla tallennetaan sama tulos; asetusten muuttaminen mitatoi esikatselun.
+
+## Versio 7.1
+Kenttäkohtaiset menetelmät: satunnainen ja juokseva tunniste (palautettavat), peittäminen, vakioarvo, poistaminen ja tyhjentäminen (peruuttamattomat), sekä säilyttäminen. JSON-listan poistettavat alkiot poistuvat listasta; Excelissä poistaminen ja tyhjentäminen tyhjentävät solun. Kaavat ja otsikot eivät kuulu käsittelyyn. Juoksevan tunnisteen palautustiedosto vaatii version 7.1. Raportti sisältää lukumäärät ja käsittelyajan, ei alkuperäisiä arvoja. Excel-rivimäärä sisältää mahdolliset tyhjät rivit. Raportti syntyy onnistuneesta käsittelystä. Windows- ja selaintestaus tekemättä.
