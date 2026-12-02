@@ -1,0 +1,111 @@
+import json, secrets, io, zipfile, base64, webbrowser, threading
+from pathlib import Path
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from openpyxl import load_workbook
+from openpyxl.xml import DEFUSEDXML
+
+ROOT=Path(__file__).parent
+LIMIT=20*1024*1024
+TOKEN=secrets.token_urlsafe(32)
+def label(p): return '$'+''.join('[]' if k is None else '['+json.dumps(k,ensure_ascii=False)+']' for k in p)
+def parse(raw,ext):
+    if len(raw)>LIMIT: raise ValueError('Tiedosto on liian suuri (20 Mt).')
+    if ext=='.json': return json.loads(raw.decode('utf-8-sig'),parse_constant=lambda x: (_ for _ in ()).throw(ValueError('Virheellinen JSON-luku.')))
+    if ext!='.xlsx': raise ValueError('Valitse JSON tai XLSX.')
+    if not DEFUSEDXML: raise ValueError('Asenna defusedxml.')
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        if sum(i.file_size for i in z.infolist())>100*1024*1024 or len(z.infolist())>5000: raise ValueError('Excel-tiedosto on liian suuri purettuna.')
+    return load_workbook(io.BytesIO(raw),keep_links=False)
+def leaves(data,ext):
+    if ext=='.json':
+        def walk(v,p=()):
+            if isinstance(v,dict):
+                for k,x in v.items(): yield from walk(x,p+(k,))
+            elif isinstance(v,list):
+                for x in v: yield from walk(x,p+(None,))
+            else: yield label(p),v
+        yield from walk(data)
+    else:
+        for ws in data.worksheets:
+            for c in ws[1]:
+                if c.value is not None: yield str(c.value),None
+            for row in ws.iter_rows(min_row=2):
+                for c in row:
+                    if c.data_type!='f' and c.value is not None: yield str(ws.cell(1,c.column).value),c.value
+
+def process(data,ext,fields,mapping,restore,digits):
+    reverse={}
+    for k,t in mapping.items():
+        pair=json.loads(k)
+        if not isinstance(pair,list) or len(pair)!=2 or not isinstance(pair[0],str) or not isinstance(t,str) or t in reverse: raise ValueError('Virheellinen palautustiedosto.')
+        reverse[t]=pair[1]
+    occupied={v for _,v in leaves(data,ext) if isinstance(v,str)}
+    if not restore and occupied.intersection(reverse): raise ValueError('Aineistossa on jo palautustiedoston tunnisteita. Käytä alkuperäistä aineistoa.')
+    changed=0
+    def change(v,p):
+        nonlocal changed
+        if restore:
+            if isinstance(v,str) and v in reverse: changed+=1; return reverse[v]
+            return v
+        if p not in fields or v is None:return v
+        if not isinstance(v,(str,int,float,bool)):raise ValueError('Valittu kenttä sisältää tukemattoman tietotyypin.')
+        prefix=fields[p]; k=json.dumps([prefix,v],ensure_ascii=False)
+        if k not in mapping:
+            for _ in range(10000):
+                t=prefix+str(secrets.randbelow(10**digits)).zfill(digits)
+                if t not in reverse and t not in occupied:break
+            else:raise ValueError('Tunnisteet loppuivat. Valitse pidempi numerosarja.')
+            mapping[k]=t;reverse[t]=v
+        changed+=1;return mapping[k]
+    if ext=='.json':
+        def walk(v,p=()):
+            if isinstance(v,dict):return {k:walk(x,p+(k,)) for k,x in v.items()}
+            if isinstance(v,list):return [walk(x,p+(None,)) for x in v]
+            return change(v,label(p))
+        raw=json.dumps(walk(data),ensure_ascii=False,indent=2).encode()
+    else:
+        for ws in data.worksheets:
+            for row in ws.iter_rows(min_row=2):
+                for c in row:
+                    if c.data_type=='f' or c.value is None:continue
+                    p=str(ws.cell(1,c.column).value)
+                    if restore or p in fields:
+                        c.value=change(c.value,p)
+                        if isinstance(c.value,str):c.data_type='s'
+        out=io.BytesIO();data.save(out);raw=out.getvalue();data.close()
+    return raw,changed
+
+def handle(req):
+    ext=req['ext'];data=parse(base64.b64decode(req['data'],validate=True),ext)
+    if req['action']=='inspect':
+        fields=sorted({p for p,v in leaves(data,ext)})
+        if ext=='.xlsx':data.close()
+        return {'fields':fields}
+    restore=req['action']=='restore';fields=req.get('fields',{});digits=int(req.get('digits',12));mapping=req.get('mapping',{})
+    if not isinstance(mapping,dict):raise ValueError('Virheellinen palautustiedosto.')
+    if not restore and (not fields or digits not in (6,8,12,16) or any(not p or len(p)>64 or not p[0].isalpha() or not all(c.isalnum() or c=='_' for c in p) for p in fields.values())):raise ValueError('Valitse kentät ja kelvolliset tunnistesanat (kirjain alussa, enintään 64 merkkiä).')
+    raw,count=process(data,ext,fields,mapping,restore,digits)
+    return {'data':base64.b64encode(raw).decode(),'mapping':mapping if not restore else None,'count':count}
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self,*args):pass
+    def send(self,body,typ,status=200):
+        self.send_response(status);self.send_header('Content-Type',typ);self.send_header('Content-Length',str(len(body)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");self.end_headers();self.wfile.write(body)
+    def valid(self):return self.headers.get('Host')==f'127.0.0.1:{self.server.server_port}'
+    def do_GET(self):
+        if not self.valid():return self.send(b'Forbidden','text/plain',403)
+        files={'/':('index.html','text/html; charset=utf-8'),'/style.css':('style.css','text/css'),'/app.js':('app.js','application/javascript')}
+        if self.path not in files:return self.send(b'Not found','text/plain',404)
+        name,typ=files[self.path];raw=(ROOT/'static'/name).read_bytes().replace(b'__TOKEN__',TOKEN.encode());self.send(raw,typ)
+    def do_POST(self):
+        if not self.valid() or self.path!='/api' or self.headers.get('X-DataMask-Token')!=TOKEN or self.headers.get('Origin')!=f'http://127.0.0.1:{self.server.server_port}':return self.send(b'Forbidden','text/plain',403)
+        try:
+            n=int(self.headers.get('Content-Length','0'))
+            if not 0<n<60*1024*1024:raise ValueError('Pyyntö liian suuri.')
+            result=handle(json.loads(self.rfile.read(n)));status=200
+        except Exception as e:result={'error':str(e) if isinstance(e,ValueError) else 'Tiedoston käsittely epäonnistui.'};status=400
+        self.send(json.dumps(result,ensure_ascii=False).encode(),'application/json; charset=utf-8',status)
+if __name__=='__main__':
+    server=ThreadingHTTPServer(('127.0.0.1',0),Handler);url=f'http://127.0.0.1:{server.server_port}/';print('DataMask:',url,'\nSulje palvelin Ctrl+C.');threading.Timer(.5,lambda:webbrowser.open(url)).start()
+    try:server.serve_forever()
+    except KeyboardInterrupt:pass
+    finally:server.server_close()
