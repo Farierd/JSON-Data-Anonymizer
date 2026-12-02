@@ -5,7 +5,7 @@
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
   <meta content="__TOKEN__" name="token"/>
   <title>
-   DataMask 7.2
+   DataMask 7.3
   </title>
   <link href="/style.css" rel="stylesheet"/>
   <script defer="" src="/app.js">
@@ -17,7 +17,7 @@
     <h1>
      DataMask
      <small>
-      7.2
+      7.3
      </small>
     </h1>
     <span>
@@ -48,6 +48,7 @@
     <button id="restore">
      ↶ Palauta data
     </button>
+    <button id="convertnav">⇄ Tiedostomuunnokset</button>
     <p>HALLINTA</p>
     <button id="profilesnav">▤ Käsittelyprofiilit</button>
     <button id="reportsnav">▥ Käsittelyraportti</button>
@@ -196,6 +197,17 @@
      <p class="warn">Kenttänimet ja itse annetut vakioarvot voivat olla luottamuksellisia. Älä kirjoita profiiliin henkilötietoja.</p>
     </section>
     <section id="reportempty" hidden><h3>Ei käsittelyraporttia</h3><p>Suorita käsittely tai palautus ensin.</p></section>
+    <section id="convertpanel" hidden>
+     <h3>JSON- ja Excel-muunnokset</h3>
+     <p>Valitse JSON tai XLSX. Ohjelma valitsee vastakkaisen tiedostomuodon automaattisesti.</p>
+     <label>Lähtöaineisto <input id="convertfile" type="file" accept=".json,.xlsx"></label>
+     <p id="convertdirection"></p>
+     <label>Tulostiedoston nimi <input id="convertname" type="text"></label>
+     <p>JSON-objektien kentät muodostavat sarakkeet. Sisäkkäiset arvot tallennetaan JSON-tekstinä. Excelin jokainen välilehti muodostaa oman JSON-listansa. Ensimmäinen rivi on otsikkorivi.</p>
+     <p class="warn">Muunnos ei pseudonymisoi tietoja. Excelin muotoilu ei siirry JSONiin, eikä edestakainen muunnos takaa alkuperäistä rakennetta. Kaavat siirtyvät tekstinä.</p>
+     <button id="convertgo" class="primary">Muunna tiedosto</button>
+     <p id="convertstatus" role="status"></p><div id="convertresult"></div>
+    </section>
     <section id="helppanel" hidden>
      <h3>DataMask – käyttöopas</h3>
      <p>DataMask käsittelee JSON- ja Excel-aineistoja paikallisesti. Voit korvata tunnistetietoja palautettavilla tunnisteilla tai poistaa tietoja pysyvästi. Säilytä aina alkuperäinen tiedosto erillään.</p>
@@ -233,10 +245,15 @@
       <p>Lataa uusi aineisto käsittelynäkymässä. Valitse kentät ja käytä samoja tunnistesanoja kuin aiemmin. Lataa aiempi palautustiedosto ennen esikatselua tai käsittelyä. Lataa käsittelyn jälkeen uusi palautustiedosto, jotta myös uudet tunnisteet ovat mukana.</p>
      </details>
      <details><summary>9. Navigaatio ja väriteema</summary>
-      <p>Valitse sivuvalikosta Käsittele aineistoa, Palauta data, Käsittelyprofiilit, Käsittelyraportti tai Ohjeet. Vaihda väriteemaa teemavalinnasta: vaalea, tumma tai automaattinen. Lataa tulokset ennen käsittely- ja palautustilan välillä vaihtamista, sillä työtila tyhjenee.</p>
+      <p>Valitse sivuvalikosta Käsittele aineistoa, Palauta data, Käsittelyprofiilit, Käsittelyraportti, Tiedostomuunnokset tai Ohjeet. Vaihda väriteemaa teemavalinnasta: vaalea, tumma tai automaattinen. Lataa tulokset ennen käsittely- ja palautustilan välillä vaihtamista, sillä työtila tyhjenee.</p>
      </details>
      <details><summary>10. Käytön lopettaminen ja jatkaminen</summary>
       <ol><li>Lataa käsitelty aineisto ja tarvittava palautustiedosto.</li><li>Lataa halutessasi käsittelyraportti.</li><li>Vie käsittelyprofiilit, jos haluat käyttää niitä myöhemmin.</li><li>Seuraavalla käyttökerralla lataa uusi aineisto ja tarvittaessa tuo tallennetut profiilit.</li></ol>
+     </details>
+     <details><summary>11. JSON- ja Excel-muunnokset</summary>
+      <ol><li>Avaa Tiedostomuunnokset.</li><li>Valitse JSON- tai XLSX-tiedosto (enintään 20 Mt).</li><li>Tarkista muunnossuunta ja tulostiedoston nimi.</li><li>Paina Muunna tiedosto ja lataa tulos.</li></ol>
+      <p>JSON-listan objektit muodostavat Excel-rivit. Sisäkkäiset objektit ja listat näkyvät JSON-tekstinä soluissa. Muut JSON-listat sijoitetaan arvo-sarakkeeseen. Excelistä muodostetaan JSON-objekti, jonka avaimet ovat välilehtien nimet ja arvot rivien listoja. Tyhjät rivit ohitetaan, tyhjät solut ovat null-arvoja. Päivämäärät ja kaavat siirtyvät tekstinä. Pitkät kokonaisluvut tallennetaan Exceliin tekstinä.</p>
+      <p>Muunnos ei suojaa tietoja eikä säilytä kaikkia rakenteita tai Excelin muotoiluja. Jos haluat suojata aineiston, käsittele se ensin Käsittele aineistoa -näkymässä.</p>
      </details>
     </section>
    </main>
