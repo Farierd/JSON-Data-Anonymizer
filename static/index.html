@@ -1,1 +1,188 @@
-<!doctype html><html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="token" content="__TOKEN__"><title>DataMask 6</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body><header><div><h1>DataMask <small>6.0</small></h1><span>JSON & Excel · Pseudonymisointi</span></div><label>Teema <select id="theme"><option value="light">Vaalea</option><option value="dark">Tumma</option><option value="auto">Automaattinen</option></select></label></header><div class="layout"><nav><button id="mask" class="active">⇄ Satunnaista</button><button id="restore">↶ Palauta data</button><p>Paikallinen käsittely</p></nav><main><h2 id="heading">Satunnaista aineisto</h2><section><h3>1. Lähtöaineisto</h3><div id="drop"><label>Valitse tai pudota JSON / XLSX<input id="source" type="file" accept=".json,.xlsx"></label></div><p id="filename"></p></section><section id="fields"><h3>2. Kentät ja tunnisteet</h3><div class="tools"><button id="all">Valitse kaikki</button><button id="none">Tyhjennä</button><input id="search" placeholder="Hae kenttää" aria-label="Hae kenttää"><span id="count"></span></div><div class="scroll"><table><thead><tr><th>Valitse</th><th>Kenttä</th><th>Tunnistesana</th><th>Esimerkki</th></tr></thead><tbody id="rows"></tbody></table></div><label>Numerosarjan pituus <select id="digits"><option>6</option><option>8</option><option selected>12</option><option>16</option></select></label></section><section><h3>3. Palautustiedosto ja tulos</h3><label id="keylabel">Olemassa oleva palautustiedosto (valinnainen)</label><input id="key" type="file" accept=".json"><label>Tulostiedoston nimi <input id="output" type="text"></label><p class="warn">Palautustiedosto sisältää alkuperäiset tiedot salaamattomina. Säilytä erillään. Excelin kaavat ja metatiedot voivat sisältää henkilötietoja.</p><div id="downloads"></div></section><section id="preview" hidden><h3>Tunnisteiden muoto (esimerkki)</h3><pre id="examples"></pre></section></main></div><footer><span id="status" role="status">Valitse aineisto.</span><div><button id="prev">Esikatsele</button> <button class="primary" id="run">Satunnaista ja tallenna</button></div></footer></body></html>
+<!DOCTYPE html>
+<html lang="fi">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <meta content="__TOKEN__" name="token"/>
+  <title>
+   DataMask 7
+  </title>
+  <link href="/style.css" rel="stylesheet"/>
+  <script defer="" src="/app.js">
+  </script>
+ </head>
+ <body>
+  <header>
+   <div>
+    <h1>
+     DataMask
+     <small>
+      7.0
+     </small>
+    </h1>
+    <span>
+     JSON &amp; Excel · Pseudonymisointi
+    </span>
+   </div>
+   <label>
+    Teema
+    <select id="theme">
+     <option value="light">
+      Vaalea
+     </option>
+     <option value="dark">
+      Tumma
+     </option>
+     <option value="auto">
+      Automaattinen
+     </option>
+    </select>
+   </label>
+  </header>
+  <div class="layout">
+   <nav>
+    <button class="active" id="mask">
+     ⇄ Satunnaista
+    </button>
+    <button id="restore">
+     ↶ Palauta data
+    </button>
+    <p>
+     Paikallinen käsittely
+    </p>
+   </nav>
+   <main>
+    <h2 id="heading">
+     Satunnaista aineisto
+    </h2>
+    <section>
+     <h3>
+      1. Lähtöaineisto
+     </h3>
+     <div id="drop">
+      <label>
+       Valitse tai pudota JSON / XLSX
+       <input accept=".json,.xlsx" id="source" type="file"/>
+      </label>
+     </div>
+     <p id="filename">
+     </p>
+    </section>
+    <section id="fields">
+     <h3>
+      2. Kentät ja tunnisteet
+     </h3>
+     <div class="tools">
+      <button id="suggest">
+       Valitse ehdotukset
+      </button>
+      <button id="all">
+       Valitse kaikki
+      </button>
+      <button id="none">
+       Tyhjennä
+      </button>
+      <input aria-label="Hae kenttää" id="search" placeholder="Hae kenttää"/>
+      <span id="count">
+      </span>
+     </div>
+     <div class="scroll">
+      <table>
+       <thead>
+        <tr>
+         <th>
+          Valitse
+         </th>
+         <th>
+          Kenttä
+         </th>
+         <th>
+          Tunnistus
+         </th>
+         <th>
+          Tunnistesana
+         </th>
+         <th>
+          Esimerkki
+         </th>
+        </tr>
+       </thead>
+       <tbody id="rows">
+       </tbody>
+      </table>
+     </div>
+     <label>
+      Numerosarjan pituus
+      <select id="digits">
+       <option>
+        6
+       </option>
+       <option>
+        8
+       </option>
+       <option selected="">
+        12
+       </option>
+       <option>
+        16
+       </option>
+      </select>
+     </label>
+    </section>
+    <section>
+     <h3>
+      3. Palautustiedosto ja tulos
+     </h3>
+     <label id="keylabel">
+      Olemassa oleva palautustiedosto (valinnainen)
+     </label>
+     <input accept=".json" id="key" type="file"/>
+     <label>
+      Tulostiedoston nimi
+      <input id="output" type="text"/>
+     </label>
+     <p class="warn">
+      Palautustiedosto sisältää alkuperäiset tiedot salaamattomina. Säilytä erillään. Excelin kaavat ja metatiedot voivat sisältää henkilötietoja.
+     </p>
+     <div id="downloads">
+     </div>
+    </section>
+    <section hidden="" id="preview">
+     <h3>
+      Todellinen ennen–jälkeen-esikatselu
+     </h3>
+     <p>
+      Voi sisältää henkilötietoja. Esikatselu on rajattu; tallennus käyttää samaa käsittelytulosta.
+     </p>
+     <div class="comparison">
+      <div>
+       <h4>
+        Alkuperäinen
+       </h4>
+       <pre id="before"></pre>
+      </div>
+      <div>
+       <h4>
+        Käsitelty
+       </h4>
+       <pre id="after"></pre>
+      </div>
+     </div>
+    </section>
+   </main>
+  </div>
+  <footer>
+   <span id="status" role="status">
+    Valitse aineisto.
+   </span>
+   <div>
+    <button id="prev">
+     Esikatsele
+    </button>
+    <button class="primary" id="run">
+     Satunnaista ja tallenna
+    </button>
+   </div>
+  </footer>
+ </body>
+</html>

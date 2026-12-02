@@ -1,4 +1,4 @@
-import json, secrets, io, zipfile, base64, webbrowser, threading
+import re, json, secrets, io, zipfile, base64, webbrowser, threading
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from openpyxl import load_workbook
@@ -75,16 +75,48 @@ def process(data,ext,fields,mapping,restore,digits):
         out=io.BytesIO();data.save(out);raw=out.getvalue();data.close()
     return raw,changed
 
+def suggest(path, values):
+    name=re.sub(r'[^a-z0-9]', '', path.lower().translate(str.maketrans('äöå','aoa')))
+    rules=[(('etunimi','firstname','givenname'),'Nimi'),(('sukunimi','lastname','surname','familyname'),'Sukunimi'),(('email','sahkoposti','sposti'),'Sposti'),(('hetu','henkilotunnus','personalidentitycode'),'Hetu'),(('puhelin','phone','mobile'),'Puhelin'),(('opiskelijanumero','studentid','studentnumber'),'Opiskelija'),(('henkilostonumero','employeeid'),'Henkilo'),(('osoite','address'),'Osoite'),(('kaupunki','city','postinumero','postalcode'),'Sijainti'),(('syntymaaika','birthdate','dateofbirth'),'Syntyma'),(('nimi','fullname','name'),'Nimi')]
+    for names,prefix in rules:
+        if any(name.endswith(n) for n in names): return {'prefix':prefix,'reason':'Kentän nimi'}
+    for v in values:
+        if not isinstance(v,str): continue
+        if re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+',v): return {'prefix':'Sposti','reason':'Sähköpostin muoto'}
+        if re.fullmatch(r'\d{6}[+\-ABCDEFYXWVU]\d{3}[0-9A-Z]',v): return {'prefix':'Hetu','reason':'Henkilötunnuksen muoto (ei tarkistettu)'}
+        if re.fullmatch(r'(?:\+358|0)[0-9 ()-]{6,15}',v): return {'prefix':'Puhelin','reason':'Mahdollinen puhelinnumero'}
+    return None
+
+def sample(data,ext):
+    if ext=='.json':
+        return data[:10] if isinstance(data,list) else data
+    return {ws.title:[[c.value for c in row] for row in ws.iter_rows(max_row=min(ws.max_row,11),max_col=min(ws.max_column,50))] for ws in data.worksheets[:5]}
+
+def display_sample(data,ext):
+    text=json.dumps(sample(data,ext),ensure_ascii=False,indent=2,default=str)
+    return text[:30000]+('\n… (esikatselu rajattu)' if len(text)>30000 else '')
+
 def handle(req):
     ext=req['ext'];data=parse(base64.b64decode(req['data'],validate=True),ext)
     if req['action']=='inspect':
-        fields=sorted({p for p,v in leaves(data,ext)})
+        samples={}
+        for p,v in leaves(data,ext):
+            bucket=samples.setdefault(p,[])
+            if v is not None and len(bucket)<100: bucket.append(v)
+        fields=sorted(samples)
+        suggestions={p:r for p in fields if (r:=suggest(p,samples[p]))}
         if ext=='.xlsx':data.close()
-        return {'fields':fields}
+        return {'fields':fields,'suggestions':suggestions}
     restore=req['action']=='restore';fields=req.get('fields',{});digits=int(req.get('digits',12));mapping=req.get('mapping',{})
     if not isinstance(mapping,dict):raise ValueError('Virheellinen palautustiedosto.')
     if not restore and (not fields or digits not in (6,8,12,16) or any(not p or len(p)>64 or not p[0].isalpha() or not all(c.isalnum() or c=='_' for c in p) for p in fields.values())):raise ValueError('Valitse kentät ja kelvolliset tunnistesanat (kirjain alussa, enintään 64 merkkiä).')
+    before=display_sample(data,ext) if req['action']=='preview' else None
     raw,count=process(data,ext,fields,mapping,restore,digits)
+    if before is not None:
+        result=parse(raw,ext)
+        after=display_sample(result,ext)
+        if ext=='.xlsx':result.close()
+        return {'before':before,'after':after,'mapping':mapping,'count':count,'data':base64.b64encode(raw).decode()}
     return {'data':base64.b64encode(raw).decode(),'mapping':mapping if not restore else None,'count':count}
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
