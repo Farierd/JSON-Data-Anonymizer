@@ -339,3 +339,11 @@ main { margin: 0 auto; }
 .profile-row { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 .profile-row span { flex: 1; overflow-wrap: anywhere; }
 @media(max-width:700px) { nav { position: static; min-height: 0; flex-wrap: wrap; } nav button { width: auto; flex: 1 1 130px; } }
+
+/* Ohjeet */
+#helppanel details { border: 1px solid var(--border); border-radius: 9px; margin: 12px 0; padding: 14px 18px; }
+#helppanel summary { cursor: pointer; font-weight: 650; color: var(--accent); }
+#helppanel summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+#helppanel p, #helppanel li { line-height: 1.65; }
+#helppanel li { margin: 6px 0; }
+#helppanel pre { white-space: pre-wrap; overflow-wrap: anywhere; }
