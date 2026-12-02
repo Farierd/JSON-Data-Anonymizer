@@ -5,7 +5,7 @@
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
   <meta content="__TOKEN__" name="token"/>
   <title>
-   DataMask 7
+   DataMask 7.1
   </title>
   <link href="/style.css" rel="stylesheet"/>
   <script defer="" src="/app.js">
@@ -17,7 +17,7 @@
     <h1>
      DataMask
      <small>
-      7.0
+      7.1
      </small>
     </h1>
     <span>
@@ -70,7 +70,7 @@
     </section>
     <section id="fields">
      <h3>
-      2. Kentät ja tunnisteet
+      2. Kentät ja käsittelymenetelmät
      </h3>
      <div class="tools">
       <button id="suggest">
@@ -86,6 +86,7 @@
       <span id="count">
       </span>
      </div>
+     <p class="warn">Vain satunnainen ja juokseva tunniste ovat palautettavissa. Excelissä poistaminen tyhjentää solun, ei saraketta. Kaavat ja otsikot säilyvät.</p>
      <div class="scroll">
       <table>
        <thead>
@@ -100,7 +101,10 @@
           Tunnistus
          </th>
          <th>
-          Tunnistesana
+          Menetelmä
+         </th>
+         <th>
+          Tunnistesana / vakioarvo
          </th>
          <th>
           Esimerkki
@@ -146,6 +150,12 @@
      </p>
      <div id="downloads">
      </div>
+    </section>
+    <section hidden id="report">
+     <h3>Käsittelyraportti</h3>
+     <dl id="reportrows"></dl>
+     <p id="methodreport"></p>
+     <p>Raportti ei sisällä alkuperäisiä arvoja tai tunnisteita.</p>
     </section>
     <section hidden="" id="preview">
      <h3>
