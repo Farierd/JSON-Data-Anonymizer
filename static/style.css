@@ -333,3 +333,9 @@ pre {
 #rows select {
     max-width: 220px;
 }
+
+nav { position: sticky; top: 0; align-self: flex-start; min-height: 70vh; }
+main { margin: 0 auto; }
+.profile-row { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.profile-row span { flex: 1; overflow-wrap: anywhere; }
+@media(max-width:700px) { nav { position: static; min-height: 0; flex-wrap: wrap; } nav button { width: auto; flex: 1 1 130px; } }

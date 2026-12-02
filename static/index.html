@@ -5,7 +5,7 @@
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
   <meta content="__TOKEN__" name="token"/>
   <title>
-   DataMask 7.1
+   DataMask 7.2
   </title>
   <link href="/style.css" rel="stylesheet"/>
   <script defer="" src="/app.js">
@@ -17,7 +17,7 @@
     <h1>
      DataMask
      <small>
-      7.1
+      7.2
      </small>
     </h1>
     <span>
@@ -40,22 +40,25 @@
    </label>
   </header>
   <div class="layout">
-   <nav>
+   <nav aria-label="Päävalikko">
+    <p>TYÖTILA</p>
     <button class="active" id="mask">
-     ⇄ Satunnaista
+     ⇄ Käsittele aineistoa
     </button>
     <button id="restore">
      ↶ Palauta data
     </button>
-    <p>
-     Paikallinen käsittely
-    </p>
+    <p>HALLINTA</p>
+    <button id="profilesnav">▤ Käsittelyprofiilit</button>
+    <button id="reportsnav">▥ Käsittelyraportti</button>
+    <button id="helpnav">? Ohjeet</button>
+    <p>Paikallinen käsittely</p>
    </nav>
    <main>
     <h2 id="heading">
      Satunnaista aineisto
     </h2>
-    <section>
+    <section id="sourcepanel">
      <h3>
       1. Lähtöaineisto
      </h3>
@@ -72,6 +75,11 @@
      <h3>
       2. Kentät ja käsittelymenetelmät
      </h3>
+     <div class="tools">
+      <label>Profiili <select id="quickprofile"></select></label>
+      <button id="quickapply">Käytä profiilia</button>
+      <button id="quicksave">Tallenna profiiliksi</button>
+     </div>
      <div class="tools">
       <button id="suggest">
        Valitse ehdotukset
@@ -133,7 +141,7 @@
       </select>
      </label>
     </section>
-    <section>
+    <section id="resultpanel">
      <h3>
       3. Palautustiedosto ja tulos
      </h3>
@@ -179,6 +187,16 @@
       </div>
      </div>
     </section>
+    <section id="profilespanel" hidden>
+     <h3>Tallennetut käsittelyprofiilit</h3>
+     <p>Profiilit tallennetaan selaimeen. Vie JSON-varmuuskopio, jotta voit käyttää niitä toisessa selaimessa tai käynnistyksessä.</p>
+     <label>Profiilin nimi <input id="profilename" type="text" maxlength="100"/></label>
+     <div class="tools"><button id="saveprofile">Tallenna nykyiset valinnat</button><button id="exportprofiles">Vie profiilit</button><label>Tuo profiilit <input id="importprofiles" type="file" accept=".json"/></label></div>
+     <div id="profilelist"></div>
+     <p class="warn">Kenttänimet ja itse annetut vakioarvot voivat olla luottamuksellisia. Älä kirjoita profiiliin henkilötietoja.</p>
+    </section>
+    <section id="reportempty" hidden><h3>Ei käsittelyraporttia</h3><p>Suorita käsittely tai palautus ensin.</p></section>
+    <section id="helppanel" hidden><h3>Käyttöohjeet</h3><p>Valitse JSON- tai XLSX-aineisto, määritä kentät ja menetelmät, esikatsele ja tallenna. Palautus edellyttää palautustiedostoa. Peruuttamattomia menetelmiä ei voi palauttaa.</p><p>Profiilit kohdistetaan täsmälleen samoihin kenttänimiin. Tarkista valinnat ennen käsittelyä.</p></section>
    </main>
   </div>
   <footer>

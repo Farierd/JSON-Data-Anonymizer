@@ -22,3 +22,9 @@ Kenttien tunnistus ehdottaa tunnistesanoja nimen ja enintaan 100 ei-tyhjan arvon
 
 ## Versio 7.1
 Kenttäkohtaiset menetelmät: satunnainen ja juokseva tunniste (palautettavat), peittäminen, vakioarvo, poistaminen ja tyhjentäminen (peruuttamattomat), sekä säilyttäminen. JSON-listan poistettavat alkiot poistuvat listasta; Excelissä poistaminen ja tyhjentäminen tyhjentävät solun. Kaavat ja otsikot eivät kuulu käsittelyyn. Juoksevan tunnisteen palautustiedosto vaatii version 7.1. Raportti sisältää lukumäärät ja käsittelyajan, ei alkuperäisiä arvoja. Excel-rivimäärä sisältää mahdolliset tyhjät rivit. Raportti syntyy onnistuneesta käsittelystä. Windows- ja selaintestaus tekemättä.
+
+## Versio 7.2
+
+Käsittelyprofiilit tallentavat kenttävalinnat, menetelmät, tunnistesanat ja numerosarjan pituuden selaimen localStorageen. Profiilit voi viedä ja tuoda JSON-tiedostona. Tallennus on selain- ja osoitekohtainen; käytä vientiä varmuuskopiona. Profiilin käyttö korvaa valinnat, kohdistaa ne täsmällisiin kenttänimiin ja jättää uudet kentät valitsematta. Profiili ei sisällä aineistoa tai palautuskarttaa, mutta kenttänimet ja itse kirjoitetut vakioarvot voivat olla luottamuksellisia.
+
+Sivuvalikossa ovat käsittely, palautus, profiilit, raportti ja ohjeet. Hallintasivuille siirtyminen säilyttää nykyisen aineiston; käsittelyn ja palautuksen välillä vaihtaminen tyhjentää työtilan. Raportti näyttää viimeisimmän onnistuneen käsittelyn nykyisessä työtilassa.
