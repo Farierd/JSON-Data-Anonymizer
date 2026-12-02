@@ -5,7 +5,7 @@
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
   <meta content="__TOKEN__" name="token"/>
   <title>
-   DataMask 7.1
+   DataMask 7.2
   </title>
   <link href="/style.css" rel="stylesheet"/>
   <script defer="" src="/app.js">
@@ -17,7 +17,7 @@
     <h1>
      DataMask
      <small>
-      7.1
+      7.2
      </small>
     </h1>
     <span>
@@ -40,22 +40,25 @@
    </label>
   </header>
   <div class="layout">
-   <nav>
+   <nav aria-label="Päävalikko">
+    <p>TYÖTILA</p>
     <button class="active" id="mask">
-     ⇄ Satunnaista
+     ⇄ Käsittele aineistoa
     </button>
     <button id="restore">
      ↶ Palauta data
     </button>
-    <p>
-     Paikallinen käsittely
-    </p>
+    <p>HALLINTA</p>
+    <button id="profilesnav">▤ Käsittelyprofiilit</button>
+    <button id="reportsnav">▥ Käsittelyraportti</button>
+    <button id="helpnav">? Ohjeet</button>
+    <p>Paikallinen käsittely</p>
    </nav>
    <main>
     <h2 id="heading">
      Satunnaista aineisto
     </h2>
-    <section>
+    <section id="sourcepanel">
      <h3>
       1. Lähtöaineisto
      </h3>
@@ -72,6 +75,11 @@
      <h3>
       2. Kentät ja käsittelymenetelmät
      </h3>
+     <div class="tools">
+      <label>Profiili <select id="quickprofile"></select></label>
+      <button id="quickapply">Käytä profiilia</button>
+      <button id="quicksave">Tallenna profiiliksi</button>
+     </div>
      <div class="tools">
       <button id="suggest">
        Valitse ehdotukset
@@ -133,7 +141,7 @@
       </select>
      </label>
     </section>
-    <section>
+    <section id="resultpanel">
      <h3>
       3. Palautustiedosto ja tulos
      </h3>
@@ -178,6 +186,58 @@
        <pre id="after"></pre>
       </div>
      </div>
+    </section>
+    <section id="profilespanel" hidden>
+     <h3>Tallennetut käsittelyprofiilit</h3>
+     <p>Profiilit tallennetaan selaimeen. Vie JSON-varmuuskopio, jotta voit käyttää niitä toisessa selaimessa tai käynnistyksessä.</p>
+     <label>Profiilin nimi <input id="profilename" type="text" maxlength="100"/></label>
+     <div class="tools"><button id="saveprofile">Tallenna nykyiset valinnat</button><button id="exportprofiles">Vie profiilit</button><label>Tuo profiilit <input id="importprofiles" type="file" accept=".json"/></label></div>
+     <div id="profilelist"></div>
+     <p class="warn">Kenttänimet ja itse annetut vakioarvot voivat olla luottamuksellisia. Älä kirjoita profiiliin henkilötietoja.</p>
+    </section>
+    <section id="reportempty" hidden><h3>Ei käsittelyraporttia</h3><p>Suorita käsittely tai palautus ensin.</p></section>
+    <section id="helppanel" hidden>
+     <h3>DataMask – käyttöopas</h3>
+     <p>DataMask käsittelee JSON- ja Excel-aineistoja paikallisesti. Voit korvata tunnistetietoja palautettavilla tunnisteilla tai poistaa tietoja pysyvästi. Säilytä aina alkuperäinen tiedosto erillään.</p>
+     <details open><summary>1. Pikaohje: käsittele ensimmäinen aineisto</summary>
+      <ol><li>Avaa Käsittele aineistoa ja valitse tai pudota JSON- tai XLSX-tiedosto.</li><li>Valitse käsiteltävät kentät ja menetelmät.</li><li>Anna tarvittavat tunnistesanat tai vakioarvot.</li><li>Paina Esikatsele ja tarkista tulos.</li><li>Anna tulostiedoston nimi ja paina Satunnaista ja tallenna.</li><li>Lataa tulos ja tarvittaessa palautustiedosto sekä raportti.</li></ol>
+     </details>
+     <details><summary>2. Aineiston valinta ja kenttien tunnistus</summary>
+      <p>Valitse .json- tai .xlsx-tiedosto. Käytä Hae kenttää -hakua löytääksesi haluamasi kentät. Valitse ehdotukset ottaa käyttöön automaattiset ehdotukset. Valitse kaikki merkitsee kaikki kentät ja Tyhjennä poistaa valinnat. Valitse myös sellaiset kentät, joita ohjelma ei ehdota. Excelissä ensimmäinen rivi toimii otsikkorivinä.</p>
+     </details>
+     <details><summary>3. Käsittelymenetelmät</summary>
+            <div class="scroll"><table><thead><tr><th>Menetelmä</th><th>Esimerkki</th><th>Palautus</th></tr></thead><tbody>
+      <tr><td>Satunnainen tunniste</td><td>Matti → Nimi234238105612</td><td>Kyllä</td></tr>
+      <tr><td>Juokseva tunniste</td><td>Matti → Nimi000000000001</td><td>Kyllä</td></tr>
+      <tr><td>Osittainen peittäminen</td><td>Matti → M****</td><td>Ei</td></tr>
+      <tr><td>Vakioarvo</td><td>Matti → POISTETTU</td><td>Ei</td></tr>
+      <tr><td>Poista kenttä</td><td>JSON-kenttä poistuu; Excel-solu tyhjenee</td><td>Ei</td></tr>
+      <tr><td>Tyhjennä arvo</td><td>Tyhjä merkkijono tai tyhjä Excel-solu</td><td>Ei</td></tr>
+      <tr><td>Säilytä</td><td>Matti → Matti</td><td>Ei muutosta</td></tr>
+      </tbody></table></div>
+<p>Valitse menetelmä jokaiselle käsiteltävälle kentälle. Anna tunnistesana satunnaiselle tai juoksevalle tunnisteelle ja valitse numerosarjan pituus. Anna vakioarvo, jos käytät vakioarvolla korvaamista.</p><p class="warn">Peittämistä, poistamista, tyhjentämistä ja vakioarvolla korvaamista ei voi perua palautustiedostolla.</p>
+     </details>
+     <details><summary>4. Esikatselu ja tulosten tallennus</summary>
+      <ol><li>Paina Esikatsele.</li><li>Vertaa alkuperäistä ja käsiteltyä aineistoa.</li><li>Muuta tarvittaessa valintoja ja esikatsele uudelleen.</li><li>Anna tulostiedoston nimi ja suorita käsittely.</li><li>Lataa näkyviin tulevat tulostiedostot.</li></ol><p>Esikatselu näyttää vain otoksen. Käsittely kohdistuu koko aineistoon.</p>
+     </details>
+     <details><summary>5. Käsittelyprofiilit</summary>
+      <ol><li>Lataa aineisto ja määritä kenttävalinnat sekä menetelmät.</li><li>Avaa Käsittelyprofiilit, anna nimi ja paina Tallenna nykyiset valinnat.</li><li>Käytä profiilia uudelleen lataamalla uusi aineisto ja valitsemalla tallennettu profiili.</li><li>Tarkista uudet ja puuttuvat kentät ennen käsittelyä.</li></ol><p>Samannimisen profiilin voi päivittää vahvistamalla korvaamisen. Vie profiilit tallentaa profiilit tiedostoon. Tuo profiilit lataa ne takaisin. Profiilin tallentaminen ei edellytä aineiston käsittelyn suorittamista.</p>
+     </details>
+     <details><summary>6. Alkuperäisten tietojen palauttaminen</summary>
+      <ol><li>Avaa Palauta data.</li><li>Valitse käsitelty aineisto ja sitä vastaava palautustiedosto.</li><li>Anna tulostiedoston nimi ja suorita palautus.</li><li>Lataa palautettu aineisto.</li></ol><p>Palautus koskee satunnaisia ja juoksevia tunnisteita. Käytä muuttumattomia tunnisteita ja oikeaa palautustiedostoa.</p>
+     </details>
+     <details><summary>7. Käsittelyraportti</summary>
+      <p>Suorita käsittely tai palautus ja avaa Käsittelyraportti. Tarkastele käsiteltyjen arvojen määrää, tunnisteiden määriä, menetelmäjakaumaa ja käsittelyaikaa. Lataa kasittelyraportti.json tuloslinkeistä, jos haluat säilyttää raportin.</p>
+     </details>
+     <details><summary>8. Aiempien tunnisteiden käyttäminen</summary>
+      <p>Lataa uusi aineisto käsittelynäkymässä. Valitse kentät ja käytä samoja tunnistesanoja kuin aiemmin. Lataa aiempi palautustiedosto ennen esikatselua tai käsittelyä. Lataa käsittelyn jälkeen uusi palautustiedosto, jotta myös uudet tunnisteet ovat mukana.</p>
+     </details>
+     <details><summary>9. Navigaatio ja väriteema</summary>
+      <p>Valitse sivuvalikosta Käsittele aineistoa, Palauta data, Käsittelyprofiilit, Käsittelyraportti tai Ohjeet. Vaihda väriteemaa teemavalinnasta: vaalea, tumma tai automaattinen. Lataa tulokset ennen käsittely- ja palautustilan välillä vaihtamista, sillä työtila tyhjenee.</p>
+     </details>
+     <details><summary>10. Käytön lopettaminen ja jatkaminen</summary>
+      <ol><li>Lataa käsitelty aineisto ja tarvittava palautustiedosto.</li><li>Lataa halutessasi käsittelyraportti.</li><li>Vie käsittelyprofiilit, jos haluat käyttää niitä myöhemmin.</li><li>Seuraavalla käyttökerralla lataa uusi aineisto ja tarvittaessa tuo tallennetut profiilit.</li></ol>
+     </details>
     </section>
    </main>
   </div>
