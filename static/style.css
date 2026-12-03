@@ -1,25 +1,31 @@
 :root {
     color-scheme: light;
-    --bg: #f4f6fa;
-    --panel: #fff;
-    --text: #233249;
-    --muted: #64748b;
-    --border: #dce3ed;
-    --soft: #e8efff;
-    --accent: #2459ba;
+    --bg: #f9fdf7;
+    --panel: #ecfdf5;
+    --text: #14532d;
+    --muted: #426b53;
+    --border: #b8dfc9;
+    --soft: #d1fae5;
+    --accent: #166534;
+    --header: #d1fae5;
+    --button: #16a34a;
+    --button-text: #052e16;
     --warn: #87591b;
     --warnbg: #fff5df;
 }
 
 html[data-theme=dark] {
     color-scheme: dark;
-    --bg: #101722;
-    --panel: #1b2534;
-    --text: #e5edf7;
-    --muted: #a9b9cd;
-    --border: #36465b;
-    --soft: #233752;
-    --accent: #91b6ff;
+    --bg: #0f0f10;
+    --panel: #1c1c1e;
+    --text: #e5e7eb;
+    --muted: #b5b5bd;
+    --border: #38383d;
+    --soft: #27272a;
+    --accent: #22c55e;
+    --header: #27272a;
+    --button: #22c55e;
+    --button-text: #052e16;
     --warn: #eac67e;
     --warnbg: #382e20;
 }
@@ -39,8 +45,8 @@ body {
 }
 
 header {
-    background: #142c49;
-    color: white;
+    background: var(--header);
+    color: var(--text);
     padding: 18px 28px;
     display: flex;
     justify-content: space-between;
@@ -146,9 +152,9 @@ button:focus-visible,input:focus-visible,select:focus-visible {
 }
 
 .primary {
-    background: #2459ba;
-    color: white;
-    border-color: #2459ba;
+    background: var(--button);
+    color: var(--button-text);
+    border-color: var(--button);
     font-weight: 650;
 }
 
@@ -178,7 +184,7 @@ input[type=file] {
 }
 
 input[type=checkbox] {
-    accent-color: #3469d4;
+    accent-color: var(--button);
 }
 
 .tools {

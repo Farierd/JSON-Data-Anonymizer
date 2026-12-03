@@ -31,3 +31,7 @@ Sivuvalikossa ovat käsittely, palautus, profiilit, raportti ja ohjeet. Hallinta
 
 ## v7.3: Tiedostomuunnokset
 Avaa Tiedostomuunnokset, valitse JSON tai XLSX ja lataa muunnettu tiedosto. Sisäkkäiset JSON-arvot tallennetaan Exceliin tekstinä. Excelin välilehdet ovat JSON-objektin avaimia. Muunnos ei ole häviötön eikä pseudonymisoi. Katso Ohjeet-välilehti.
+
+## v7.4: Väriteemat
+
+Valitse Vihreä vaalea, Harmaa tumma tai Automaattinen. Automaattinen seuraa käyttöjärjestelmän väriteemaa. Ohjeet-välilehti on päivitetty.
