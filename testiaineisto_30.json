@@ -1,0 +1,315 @@
+{
+  "opiskelijat": [
+    {
+      "etunimi": "Matti",
+      "sukunimi": "Virtanen",
+      "email": "opiskelija001@example.invalid",
+      "opiskelijanumero": 1001,
+      "arvosana": 1,
+      "yhteystiedot": {
+        "kaupunki": "Kokkola"
+      }
+    },
+    {
+      "etunimi": "Liisa",
+      "sukunimi": "Virtanen",
+      "email": "opiskelija002@example.invalid",
+      "opiskelijanumero": 1002,
+      "arvosana": 2,
+      "yhteystiedot": {
+        "kaupunki": "Oulu",
+        "puhelin": "TESTI-PUH-002"
+      }
+    },
+    {
+      "etunimi": "Aino",
+      "sukunimi": "Lahtinen",
+      "email": "opiskelija003@example.invalid",
+      "opiskelijanumero": 1003,
+      "arvosana": 3,
+      "yhteystiedot": {
+        "kaupunki": "Kannus"
+      }
+    },
+    {
+      "etunimi": "Eero",
+      "sukunimi": "Lahtinen",
+      "email": "opiskelija004@example.invalid",
+      "opiskelijanumero": 1004,
+      "arvosana": 4,
+      "yhteystiedot": {
+        "kaupunki": "Kaustinen"
+      }
+    },
+    {
+      "etunimi": "Sari",
+      "sukunimi": "Korhonen",
+      "email": "opiskelija005@example.invalid",
+      "opiskelijanumero": 1005,
+      "arvosana": 5,
+      "yhteystiedot": {
+        "kaupunki": "Ylivieska",
+        "puhelin": "TESTI-PUH-005"
+      }
+    },
+    {
+      "etunimi": "Juhani",
+      "sukunimi": "Korhonen",
+      "email": "opiskelija006@example.invalid",
+      "opiskelijanumero": 1006,
+      "arvosana": 1,
+      "yhteystiedot": {
+        "kaupunki": "Kokkola"
+      }
+    },
+    {
+      "etunimi": "Emma",
+      "sukunimi": "Nieminen",
+      "email": "opiskelija007@example.invalid",
+      "opiskelijanumero": 1007,
+      "arvosana": 2,
+      "yhteystiedot": {
+        "kaupunki": "Oulu"
+      }
+    },
+    {
+      "etunimi": "Onni",
+      "sukunimi": "Nieminen",
+      "email": "opiskelija008@example.invalid",
+      "opiskelijanumero": 1008,
+      "arvosana": 3,
+      "yhteystiedot": {
+        "kaupunki": "Kannus",
+        "puhelin": "TESTI-PUH-008"
+      }
+    },
+    {
+      "etunimi": "Helmi",
+      "sukunimi": "Makinen",
+      "email": "opiskelija009@example.invalid",
+      "opiskelijanumero": 1009,
+      "arvosana": 4,
+      "yhteystiedot": {
+        "kaupunki": "Kaustinen"
+      }
+    },
+    {
+      "etunimi": "Oskari",
+      "sukunimi": "Makinen",
+      "email": "opiskelija010@example.invalid",
+      "opiskelijanumero": 1010,
+      "arvosana": 5,
+      "yhteystiedot": {
+        "kaupunki": "Ylivieska"
+      }
+    },
+    {
+      "etunimi": "Matti",
+      "sukunimi": "Salminen",
+      "email": "opiskelija011@example.invalid",
+      "opiskelijanumero": 1011,
+      "arvosana": 1,
+      "yhteystiedot": {
+        "kaupunki": "Kokkola",
+        "puhelin": "TESTI-PUH-011"
+      }
+    },
+    {
+      "etunimi": "Liisa",
+      "sukunimi": "Salminen",
+      "email": "opiskelija012@example.invalid",
+      "opiskelijanumero": 1012,
+      "arvosana": 2,
+      "yhteystiedot": {
+        "kaupunki": "Oulu"
+      }
+    },
+    {
+      "etunimi": "Aino",
+      "sukunimi": "Virtanen",
+      "email": "opiskelija013@example.invalid",
+      "opiskelijanumero": 1013,
+      "arvosana": 3,
+      "yhteystiedot": {
+        "kaupunki": "Kannus"
+      }
+    },
+    {
+      "etunimi": "Eero",
+      "sukunimi": "Virtanen",
+      "email": "opiskelija014@example.invalid",
+      "opiskelijanumero": 1014,
+      "arvosana": 4,
+      "yhteystiedot": {
+        "kaupunki": "Kaustinen",
+        "puhelin": "TESTI-PUH-014"
+      }
+    },
+    {
+      "etunimi": "Sari",
+      "sukunimi": "Lahtinen",
+      "email": "opiskelija015@example.invalid",
+      "opiskelijanumero": 1015,
+      "arvosana": 5,
+      "yhteystiedot": {
+        "kaupunki": "Ylivieska"
+      }
+    },
+    {
+      "etunimi": "Juhani",
+      "sukunimi": "Lahtinen",
+      "email": "opiskelija016@example.invalid",
+      "opiskelijanumero": 1016,
+      "arvosana": 1,
+      "yhteystiedot": {
+        "kaupunki": "Kokkola"
+      }
+    },
+    {
+      "etunimi": "Emma",
+      "sukunimi": "Korhonen",
+      "email": "opiskelija017@example.invalid",
+      "opiskelijanumero": 1017,
+      "arvosana": 2,
+      "yhteystiedot": {
+        "kaupunki": "Oulu",
+        "puhelin": "TESTI-PUH-017"
+      }
+    },
+    {
+      "etunimi": "Onni",
+      "sukunimi": "Korhonen",
+      "email": "opiskelija018@example.invalid",
+      "opiskelijanumero": 1018,
+      "arvosana": 3,
+      "yhteystiedot": {
+        "kaupunki": "Kannus"
+      }
+    },
+    {
+      "etunimi": "Helmi",
+      "sukunimi": "Nieminen",
+      "email": "opiskelija019@example.invalid",
+      "opiskelijanumero": 1019,
+      "arvosana": 4,
+      "yhteystiedot": {
+        "kaupunki": "Kaustinen"
+      }
+    },
+    {
+      "etunimi": "Oskari",
+      "sukunimi": "Nieminen",
+      "email": "opiskelija020@example.invalid",
+      "opiskelijanumero": 1020,
+      "arvosana": 5,
+      "yhteystiedot": {
+        "kaupunki": "Ylivieska",
+        "puhelin": "TESTI-PUH-020"
+      }
+    },
+    {
+      "etunimi": "Matti",
+      "sukunimi": "Makinen",
+      "email": "opiskelija021@example.invalid",
+      "opiskelijanumero": 1021,
+      "arvosana": 1,
+      "yhteystiedot": {
+        "kaupunki": "Kokkola"
+      }
+    },
+    {
+      "etunimi": "Liisa",
+      "sukunimi": "Makinen",
+      "email": "opiskelija022@example.invalid",
+      "opiskelijanumero": 1022,
+      "arvosana": 2,
+      "yhteystiedot": {
+        "kaupunki": "Oulu"
+      }
+    },
+    {
+      "etunimi": "Aino",
+      "sukunimi": "Salminen",
+      "email": "opiskelija023@example.invalid",
+      "opiskelijanumero": 1023,
+      "arvosana": 3,
+      "yhteystiedot": {
+        "kaupunki": "Kannus",
+        "puhelin": "TESTI-PUH-023"
+      }
+    },
+    {
+      "etunimi": "Eero",
+      "sukunimi": "Salminen",
+      "email": "opiskelija024@example.invalid",
+      "opiskelijanumero": 1024,
+      "arvosana": 4,
+      "yhteystiedot": {
+        "kaupunki": "Kaustinen"
+      }
+    },
+    {
+      "etunimi": "Sari",
+      "sukunimi": "Virtanen",
+      "email": "opiskelija025@example.invalid",
+      "opiskelijanumero": 1025,
+      "arvosana": 5,
+      "yhteystiedot": {
+        "kaupunki": "Ylivieska"
+      }
+    },
+    {
+      "etunimi": "Juhani",
+      "sukunimi": "Virtanen",
+      "email": "opiskelija026@example.invalid",
+      "opiskelijanumero": 1026,
+      "arvosana": 1,
+      "yhteystiedot": {
+        "kaupunki": "Kokkola",
+        "puhelin": "TESTI-PUH-026"
+      }
+    },
+    {
+      "etunimi": "Emma",
+      "sukunimi": "Lahtinen",
+      "email": "opiskelija027@example.invalid",
+      "opiskelijanumero": 1027,
+      "arvosana": 2,
+      "yhteystiedot": {
+        "kaupunki": "Oulu"
+      }
+    },
+    {
+      "etunimi": "Onni",
+      "sukunimi": "Lahtinen",
+      "email": "opiskelija028@example.invalid",
+      "opiskelijanumero": 1028,
+      "arvosana": 3,
+      "yhteystiedot": {
+        "kaupunki": "Kannus"
+      }
+    },
+    {
+      "etunimi": "Helmi",
+      "sukunimi": "Korhonen",
+      "email": "opiskelija029@example.invalid",
+      "opiskelijanumero": 1029,
+      "arvosana": 4,
+      "yhteystiedot": {
+        "kaupunki": "Kaustinen",
+        "puhelin": "TESTI-PUH-029"
+      }
+    },
+    {
+      "etunimi": "Oskari",
+      "sukunimi": "Korhonen",
+      "email": "opiskelija030@example.invalid",
+      "opiskelijanumero": 1030,
+      "arvosana": 5,
+      "yhteystiedot": {
+        "kaupunki": "Ylivieska"
+      },
+      "lisatieto": "Kuvitteellinen testitieto"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Test caches
+.pytest_cache/
+.hypothesis/
+
+# Test reports
+/testiraportti.html
+/test-output.txt
+/results.xml
+
+# Coverage
+.coverage
+.coverage.*
+/coverage.json
+/coverage_html/
+htmlcov/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Confidential data
+/data/
+/output/
+/mappings/
+/profiles/
+
+# Windows and macOS
+Thumbs.db
+Desktop.ini
+.DS_Store
