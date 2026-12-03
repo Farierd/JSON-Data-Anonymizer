@@ -35,3 +35,8 @@ Avaa Tiedostomuunnokset, valitse JSON tai XLSX ja lataa muunnettu tiedosto. Sis�
 ## v7.4: Väriteemat
 
 Valitse Vihreä vaalea, Harmaa tumma tai Automaattinen. Automaattinen seuraa käyttöjärjestelmän väriteemaa. Ohjeet-välilehti on päivitetty.
+
+
+## Kehittajan testaus (v7.5-testipaketti)
+
+Asenna `python -m pip install -r requirements-dev.txt` ja suorita `python run_tests.py` tai Windowsissa Testaa.bat. Raportti: testiraportti.html. Kattavuus: coverage_html/index.html. Epäonnistuneet testit palauttavat virhekoodin. Tuotantokoodi ja käyttäjän Ohjeet-välilehti ovat ennallaan.
