@@ -7,9 +7,9 @@ if not exist .venv\Scripts\python.exe (
 )
 .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 if errorlevel 1 goto end
-.venv\Scripts\python.exe run_tests.py
+.venv\Scripts\python.exe scripts\run_tests.py
 set RESULT=%ERRORLEVEL%
-if exist testiraportti.html start "" testiraportti.html
+if exist reports\testiraportti.html start "" reports\testiraportti.html
 echo Testien paluukoodi: %RESULT%
 :end
 pause
