@@ -1,5 +1,5 @@
 const profileKey = 'datamask-profiles-v1';
-const validMethods = new Set(['random', 'sequence', 'mask', 'fixed', 'remove', 'empty', 'keep']);
+const validMethods = new Set(['random', 'sequence', 'mask', 'fixed', 'remove', 'empty', 'keep', 'partial']);
 let profiles = [];
 function validateProfiles(data) {
     if (!Array.isArray(data) || data.length > 200)
@@ -13,8 +13,10 @@ function validateProfiles(data) {
         const items = p.fields.map(f => {
             if (!f || typeof f.name !== 'string' || seen.has(f.name) || !validMethods.has(f.method) || typeof f.prefix !== 'string' || typeof f.on !== 'boolean')
                 throw Error('Virheellinen kenttäasetus.');
+            if (f.method === 'partial' && (typeof f.separator !== 'string' || !f.separator || f.separator.length > 128 || !['first', 'last'].includes(f.part) || !['first', 'last'].includes(f.occurrence)))
+                throw Error('Virheellinen osittaisen pseudonymisoinnin asetus.');
             seen.add(f.name);
-            return { name: f.name, method: f.method, prefix: f.prefix, on: f.on };
+            return { name: f.name, method: f.method, prefix: f.prefix, on: f.on, separator: f.separator ?? " - ", part: f.part ?? "first", occurrence: f.occurrence ?? "first" };
         });
         return { name: p.name, digits: p.digits, fields: items };
     });
@@ -62,7 +64,7 @@ function saveProfile() {
             throw Error('Anna profiilille nimi.');
         if (profiles.some(p => p.name === name) && !confirm('Korvataanko samanniminen profiili?'))
             return;
-        persist([...profiles.filter(p => p.name !== name), { name, digits: q('#digits').value, fields: fields.map(({ name, method, prefix, on }) => ({ name, method, prefix, on })) }]);
+        persist([...profiles.filter(p => p.name !== name), { name, digits: q('#digits').value, fields: fields.map(({ name, method, prefix, on, separator, part, occurrence }) => ({ name, method, prefix, on, separator: separator ?? " - ", part: part ?? "first", occurrence: occurrence ?? "first" })) }]);
         status('Profiili tallennettu.');
     }
     catch (e) {

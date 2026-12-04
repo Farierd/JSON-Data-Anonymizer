@@ -42,3 +42,10 @@ Ei uusia kehittäjätyökaluja tai riippuvuuksia.
 ## Tekniset rajoitukset
 
 Palautustiedosto on salaamaton. Älä käytä oikeita henkilötietoja ennen organisaation hyväksyntää. Excelin ensimmäinen rivi on otsikkorivi; samannimiset sarakkeet käsitellään yhdessä. Kaavat, kommentit, metatiedot ja piilotetut tiedot eivät puhdistu automaattisesti. Päivämäärätyypit eivät ole tuettuja valituissa sarakkeissa. Palautus etsii tunnisteita kaikista arvoista; älä käytä tunnisteita muuhun tarkoitukseen. JSONin rakenne ja arvotyypit palautuvat, eivät alkuperäiset välilyönnit. JSON-XLSX-muunnos on erillinen toiminto. Tiedostoraja 20 Mt, XLSX purettuna 100 Mt. Riippuvuuksien ajantasaista haavoittuvuustarkastusta ei tehty. Asennus tarvitsee pakettilähteen; käyttö ei tarvitse internetiä. Käytä testiaineistoa. Selaimen lataukset voivat tallentua oletuskansioon.
+
+## v8.1
+
+- Osittainen pseudonymisointi erottimen perusteella JSON- ja Excel-aineistoille.
+- Ensimmäinen tai viimeinen erotin, käsiteltävä osa, profiilit ja raportointi.
+- Palautus kokonaisen käsitellyn arvon perusteella.
+- Käyttöohjeet ja regressiotestit päivitetty.

@@ -5,7 +5,7 @@
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
   <meta content="__TOKEN__" name="token"/>
   <title>
-   DataMask 8.0
+   DataMask 8.1
   </title>
   <link href="/themes.css" rel="stylesheet"/>
   <link href="/style.css" rel="stylesheet"/>
@@ -20,7 +20,7 @@
     <h1>
      DataMask
      <small>
-      8.0
+      8.1
      </small>
     </h1>
     <span>
@@ -224,13 +224,14 @@
             <div class="scroll"><table><thead><tr><th>Menetelmä</th><th>Esimerkki</th><th>Palautus</th></tr></thead><tbody>
       <tr><td>Satunnainen tunniste</td><td>Matti → Nimi234238105612</td><td>Kyllä</td></tr>
       <tr><td>Juokseva tunniste</td><td>Matti → Nimi000000000001</td><td>Kyllä</td></tr>
+      <tr><td>Osittainen pseudonymisointi</td><td>Verkko - KL_teho → Kohde583920 - KL_teho</td><td>Kyllä</td></tr>
       <tr><td>Osittainen peittäminen</td><td>Matti → M****</td><td>Ei</td></tr>
       <tr><td>Vakioarvo</td><td>Matti → POISTETTU</td><td>Ei</td></tr>
       <tr><td>Poista kenttä</td><td>JSON-kenttä poistuu; Excel-solu tyhjenee</td><td>Ei</td></tr>
       <tr><td>Tyhjennä arvo</td><td>Tyhjä merkkijono tai tyhjä Excel-solu</td><td>Ei</td></tr>
       <tr><td>Säilytä</td><td>Matti → Matti</td><td>Ei muutosta</td></tr>
       </tbody></table></div>
-<p>Valitse menetelmä jokaiselle käsiteltävälle kentälle. Anna tunnistesana satunnaiselle tai juoksevalle tunnisteelle ja valitse numerosarjan pituus. Anna vakioarvo, jos käytät vakioarvolla korvaamista.</p><p class="warn">Peittämistä, poistamista, tyhjentämistä ja vakioarvolla korvaamista ei voi perua palautustiedostolla.</p>
+<p>Valitse menetelmä jokaiselle käsiteltävälle kentälle. Anna tunnistesana satunnaiselle tai juoksevalle tunnisteelle ja valitse numerosarjan pituus. Anna vakioarvo, jos käytät vakioarvolla korvaamista.</p><p>Osittainen pseudonymisointi: anna tunnistesana ja erotin (esimerkiksi välilyönti, viiva, välilyönti). Valitse käsiteltävä osa sekä ensimmäinen tai viimeinen erotin. Puuttuva erotin tai muu kuin tekstiarvo keskeyttää käsittelyn. Palautus edellyttää muuttumatonta koko käsiteltyä arvoa.</p><p class="warn">Peittämistä, poistamista, tyhjentämistä ja vakioarvolla korvaamista ei voi perua palautustiedostolla.</p>
      </details>
      <details><summary>4. Esikatselu ja tulosten tallennus</summary>
       <ol><li>Paina Esikatsele.</li><li>Vertaa alkuperäistä ja käsiteltyä aineistoa.</li><li>Muuta tarvittaessa valintoja ja esikatsele uudelleen.</li><li>Anna tulostiedoston nimi ja suorita käsittely.</li><li>Lataa näkyviin tulevat tulostiedostot.</li></ol><p>Esikatselu näyttää vain otoksen. Käsittely kohdistuu koko aineistoon.</p>
@@ -239,7 +240,7 @@
       <ol><li>Lataa aineisto ja määritä kenttävalinnat sekä menetelmät.</li><li>Avaa Käsittelyprofiilit, anna nimi ja paina Tallenna nykyiset valinnat.</li><li>Käytä profiilia uudelleen lataamalla uusi aineisto ja valitsemalla tallennettu profiili.</li><li>Tarkista uudet ja puuttuvat kentät ennen käsittelyä.</li></ol><p>Samannimisen profiilin voi päivittää vahvistamalla korvaamisen. Vie profiilit tallentaa profiilit tiedostoon. Tuo profiilit lataa ne takaisin. Profiilin tallentaminen ei edellytä aineiston käsittelyn suorittamista.</p>
      </details>
      <details><summary>6. Alkuperäisten tietojen palauttaminen</summary>
-      <ol><li>Avaa Palauta data.</li><li>Valitse käsitelty aineisto ja sitä vastaava palautustiedosto.</li><li>Anna tulostiedoston nimi ja suorita palautus.</li><li>Lataa palautettu aineisto.</li></ol><p>Palautus koskee satunnaisia ja juoksevia tunnisteita. Käytä muuttumattomia tunnisteita ja oikeaa palautustiedostoa.</p>
+      <ol><li>Avaa Palauta data.</li><li>Valitse käsitelty aineisto ja sitä vastaava palautustiedosto.</li><li>Anna tulostiedoston nimi ja suorita palautus.</li><li>Lataa palautettu aineisto.</li></ol><p>Palautus koskee satunnaisia, juoksevia ja osittaisia tunnisteita. Käytä muuttumattomia tunnisteita ja oikeaa palautustiedostoa.</p>
      </details>
      <details><summary>7. Käsittelyraportti</summary>
       <p>Suorita käsittely tai palautus ja avaa Käsittelyraportti. Tarkastele käsiteltyjen arvojen määrää, tunnisteiden määriä, menetelmäjakaumaa ja käsittelyaikaa. Lataa kasittelyraportti.json tuloslinkeistä, jos haluat säilyttää raportin.</p>

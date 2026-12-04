@@ -18,7 +18,7 @@ function lock(v) {
         render();
 }
 function example(f) {
-    return ({ mask: 'M****', fixed: f.prefix, remove: 'Poistetaan', empty: 'Tyhjä', keep: 'Ei muuteta', sequence: f.prefix + '1'.padStart(+q('#digits').value, '0'), random: f.prefix + '1234567890123456'.slice(0, +q('#digits').value) })[f.method];
+    return ({ partial: 'Osittainen tunniste – katso esikatselu', mask: 'M****', fixed: f.prefix, remove: 'Poistetaan', empty: 'Tyhjä', keep: 'Ei muuteta', sequence: f.prefix + '1'.padStart(+q('#digits').value, '0'), random: f.prefix + '1234567890123456'.slice(0, +q('#digits').value) })[f.method];
 }
 function render() {
     q('#rows').replaceChildren();
@@ -37,7 +37,7 @@ function render() {
         cells[1].textContent = f.name;
         cells[2].textContent = f.suggestion?.reason || 'Ei ehdotusta';
         const method = document.createElement('select');
-        for (const [value, label] of Object.entries({ random: 'Satunnainen (palautettava)', sequence: 'Juokseva (palautettava)', mask: 'Peitä (ei palautusta)', fixed: 'Vakioarvo (ei palautusta)', remove: 'Poista (ei palautusta)', empty: 'Tyhjennä (ei palautusta)', keep: 'Säilytä' })) {
+        for (const [value, label] of Object.entries({ random: 'Satunnainen (palautettava)', sequence: 'Juokseva (palautettava)', partial: 'Osittainen pseudonymisointi', mask: 'Peitä (ei palautusta)', fixed: 'Vakioarvo (ei palautusta)', remove: 'Poista (ei palautusta)', empty: 'Tyhjennä (ei palautusta)', keep: 'Säilytä' })) {
             method.add(new Option(label, value));
         }
         method.value = f.method;
@@ -45,8 +45,30 @@ function render() {
         method.setAttribute('aria-label', 'Menetelmä ' + f.name);
         method.onchange = () => { f.method = method.value; render(); };
         cells[3].append(method);
-        p.disabled = !f.on || busy || !['random', 'sequence', 'fixed'].includes(f.method);
+        p.disabled = !f.on || busy || !['random', 'sequence', 'fixed', 'partial'].includes(f.method);
         cells[4].append(p);
+        if (f.method === 'partial') {
+            const separator = document.createElement('input');
+            separator.value = f.separator ?? ' - ';
+            separator.setAttribute('aria-label', 'Erotin ' + f.name);
+            separator.placeholder = 'Erotin';
+            separator.disabled = !f.on || busy;
+            separator.oninput = () => { f.separator = separator.value; preview(); };
+            cells[4].append(document.createTextNode('Erotin'), separator);
+            for (const [key, title, labels] of [
+                ['part', 'Käsiteltävä osa', ['Ennen erotinta', 'Erottimen jälkeen']],
+                ['occurrence', 'Erottimen sijainti', ['Ensimmäinen erotin', 'Viimeinen erotin']]
+            ]) {
+                const select = document.createElement('select');
+                select.add(new Option(labels[0], 'first'));
+                select.add(new Option(labels[1], 'last'));
+                select.value = f[key] ?? 'first';
+                select.disabled = !f.on || busy;
+                select.setAttribute('aria-label', title + ' ' + f.name);
+                select.onchange = () => { f[key] = select.value; preview(); };
+                cells[4].append(select);
+            }
+        }
         cells[5].textContent = f.on ? example(f) : 'Ei muuteta';
         c.onchange = () => {
             f.on = c.checked;
@@ -179,7 +201,7 @@ async function options() {
             throw Error('Palautustiedosto liian suuri.');
         mapping = JSON.parse(await k.text());
     }
-    return { mapping, fields: Object.fromEntries(fields.filter(f => f.on).map(f => [f.name, { method: f.method, value: f.method === 'fixed' ? f.prefix : f.prefix.trim() }])), digits: +q('#digits').value };
+    return { mapping, fields: Object.fromEntries(fields.filter(f => f.on).map(f => [f.name, { method: f.method, value: f.method === 'fixed' ? f.prefix : f.prefix.trim(), separator: f.separator ?? ' - ', part: f.part ?? 'first', occurrence: f.occurrence ?? 'first' }])), digits: +q('#digits').value };
 }
 q('#prev').onclick = async () => {
     if (busy || !file)
@@ -229,7 +251,7 @@ q('#run').onclick = async () => {
             return;
         if (mode === 'mask' && fields.some(f => f.on && ['mask', 'fixed', 'remove', 'empty'].includes(f.method)) && !confirm('Valitut peruuttamattomat menetelmät eivät ole palautettavissa. Jatketaanko?'))
             return;
-        let opts = { mapping, fields: Object.fromEntries(fields.filter(f => f.on).map(f => [f.name, { method: f.method, value: f.method === 'fixed' ? f.prefix : f.prefix.trim() }])), digits: +q('#digits').value };
+        let opts = { mapping, fields: Object.fromEntries(fields.filter(f => f.on).map(f => [f.name, { method: f.method, value: f.method === 'fixed' ? f.prefix : f.prefix.trim(), separator: f.separator ?? ' - ', part: f.part ?? 'first', occurrence: f.occurrence ?? 'first' }])), digits: +q('#digits').value };
         let j = mode === 'mask' && cached?.signature === JSON.stringify(opts) ? cached.result : await api(mode, opts);
         let name = q('#output').value.trim();
         if (!name.toLowerCase().endsWith(ext()))
@@ -246,7 +268,7 @@ q('#run').onclick = async () => {
             dd.textContent = report[key];
             q('#reportrows').append(dt, dd);
         }
-        q('#methodreport').textContent = Object.entries(report.methods).map(([k, v]) => ({ random: 'Satunnainen', sequence: 'Juokseva', mask: 'Peitetty', fixed: 'Vakioarvo', remove: 'Poistettu', empty: 'Tyhjennetty', restore: 'Palautettu' }[k] || k) + ': ' + v).join(' · ');
+        q('#methodreport').textContent = Object.entries(report.methods).map(([k, v]) => ({ partial: 'Osittainen pseudonymisointi', random: 'Satunnainen', sequence: 'Juokseva', mask: 'Peitetty', fixed: 'Vakioarvo', remove: 'Poistettu', empty: 'Tyhjennetty', restore: 'Palautettu' }[k] || k) + ': ' + v).join(' · ');
         reportReady = true;
         q('#report').hidden = false;
         link(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }), 'kasittelyraportti.json', 'Lataa käsittelyraportti');

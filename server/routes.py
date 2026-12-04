@@ -36,11 +36,15 @@ def handle(req):
             raise ValueError('Valitse kentät ja numerosarjan pituus.')
         fields = {k: {'method': 'random', 'value': v} if isinstance(v, str) else v for k, v in fields.items()}
         for rule in fields.values():
-            if not isinstance(rule, dict) or rule.get('method') not in ('random', 'sequence', 'mask', 'fixed', 'remove', 'empty', 'keep') or (not isinstance(rule.get('value'), str)):
+            if not isinstance(rule, dict) or rule.get('method') not in ('random', 'sequence', 'mask', 'fixed', 'remove', 'empty', 'keep', 'partial') or (not isinstance(rule.get('value'), str)):
                 raise ValueError('Virheellinen käsittelysääntö.')
             v = rule['value']
-            if rule['method'] in ('random', 'sequence') and (not v or len(v) > 64 or (not v[0].isalpha()) or (not all((c.isalnum() or c == '_' for c in v)))):
+            if rule['method'] in ('random', 'sequence', 'partial') and (not v or len(v) > 64 or (not v[0].isalpha()) or (not all((c.isalnum() or c == '_' for c in v)))):
                 raise ValueError('Virheellinen tunnistesana.')
+            if rule['method'] == 'partial':
+                separator = rule.get('separator')
+                if not isinstance(separator, str) or not separator or len(separator) > 128 or rule.get('part') not in ('first', 'last') or rule.get('occurrence') not in ('first', 'last'):
+                    raise ValueError('Virheellinen osittaisen pseudonymisoinnin asetus.')
             if rule['method'] == 'fixed' and len(v) > 32767:
                 raise ValueError('Vakioarvo liian pitkä.')
     before = display_sample(data, ext) if req['action'] == 'preview' else None
