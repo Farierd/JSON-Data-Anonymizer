@@ -90,7 +90,7 @@ function preview() {
     q('#after').textContent = '';
 }
 async function api(action, extra = {}) {
-    let r = await fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-DataMask-Token': q('meta[name=token]').content }, body: JSON.stringify({ action, ext: ext(), data: encoded, ...extra }) });
+    let r = await fetch('/api', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-DataMask-Token': q('meta[name=token]').content }, body: JSON.stringify({ action, ext: file ? ext() : null, data: encoded, ...extra }) });
     let j = await r.json();
     if (!r.ok)
         throw Error(j.error || 'Käsittely epäonnistui');
@@ -119,7 +119,7 @@ async function load(f) {
         file = f;
         encoded = await read(f);
         if (mode === 'mask') {
-            let j = await api('inspect');
+            let j = await api('inspect', { detection_profile: q('#detectionProfile').value });
             fields = j.fields.map(name => ({ name, prefix: j.suggestions[name]?.prefix || 'Data', suggestion: j.suggestions[name], on: false, method: 'random' }));
         }
         q('#filename').textContent = f.name;

@@ -30,7 +30,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.valid():
             return self.send(b'Forbidden', 'text/plain', 403)
-        files = {'/': ('index.html', 'text/html; charset=utf-8'), '/style.css': ('css/style.css', 'text/css'), '/themes.css': ('css/themes.css', 'text/css'), '/app.js': ('js/app.js', 'application/javascript'), '/theme.js': ('js/theme.js', 'application/javascript'), '/profiles.js': ('js/profiles.js', 'application/javascript'), '/conversion.js': ('js/conversion.js', 'application/javascript')}
+        files = {'/': ('index.html', 'text/html; charset=utf-8'), '/style.css': ('css/style.css', 'text/css'), '/themes.css': ('css/themes.css', 'text/css'), '/app.js': ('js/app.js', 'application/javascript'), '/theme.js': ('js/theme.js', 'application/javascript'), '/profiles.js': ('js/profiles.js', 'application/javascript'), '/detection.js': ('js/detection.js', 'application/javascript'), '/conversion.js': ('js/conversion.js', 'application/javascript')}
         if self.path not in files:
             return self.send(b'Not found', 'text/plain', 404)
         name, typ = files[self.path]

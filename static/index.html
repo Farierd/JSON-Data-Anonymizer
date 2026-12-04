@@ -5,7 +5,7 @@
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
   <meta content="__TOKEN__" name="token"/>
   <title>
-   DataMask 8.3
+   DataMask 8.4
   </title>
   <link href="/themes.css" rel="stylesheet"/>
   <link href="/style.css" rel="stylesheet"/>
@@ -13,6 +13,7 @@
   <script defer src="/app.js"></script>
   <script defer src="/profiles.js"></script>
   <script defer src="/conversion.js"></script>
+  <script defer src="/detection.js"></script>
  </head>
  <body>
   <header>
@@ -20,7 +21,7 @@
     <h1>
      DataMask
      <small>
-      8.3
+      8.4
      </small>
     </h1>
     <span>
@@ -99,6 +100,20 @@
       </span>
      </div>
      <p class="warn">Satunnainen, juokseva ja osittainen pseudonymisointi ovat palautettavissa. Excelissä poistaminen tyhjentää solun, ei saraketta. Kaavat ja otsikot säilyvät.</p>
+     <details id="detectionSettings">
+      <summary>Automaattisen tunnistuksen asetukset</summary>
+      <label>Tunnistusprofiili <select id="detectionProfile">
+       <option value="all">Kaikki</option><option value="personal">Henkilötiedot</option>
+       <option value="industry">Teollisuus</option><option value="text">Vapaa teksti</option>
+       <option value="it">IT</option><option value="custom">Omat säännöt</option><option value="manual">Manuaalinen</option>
+      </select></label>
+      <button id="detectAgain">Päivitä ehdotukset</button>
+      <button id="rulesLoad">Lataa säännöt</button>
+      <div id="ruleList"></div>
+      <button id="ruleAdd">Lisää sääntö</button>
+      <button id="rulesSave">Tallenna säännöt</button>
+      <p id="ruleStatus" role="status"></p>
+     </details>
      <div id="rows" class="field-list"></div>
      <label>
       Numerosarjan pituus
@@ -190,7 +205,7 @@
      <details open><summary>1. Pikaohje: käsittele ensimmäinen aineisto</summary>
       <ol><li>Avaa Käsittele aineistoa ja valitse tai pudota JSON- tai XLSX-tiedosto.</li><li>Valitse käsiteltävät kentät ja avaa kentän Asetukset. Valitse menetelmä ja sulje asetukset tarvittaessa.</li><li>Anna tarvittavat tunnistesanat tai vakioarvot.</li><li>Paina Esikatsele ja tarkista tulos.</li><li>Anna tulostiedoston nimi ja paina Satunnaista ja tallenna.</li><li>Lataa tulos ja tarvittaessa palautustiedosto sekä raportti.</li></ol>
      </details>
-     <details><summary>2. Aineiston valinta ja kenttien tunnistus</summary>
+     <details><summary>2. Aineiston valinta ja kenttien tunnistus</summary><p>Valitse tunnistusprofiili kenttien asetuksista. Päivitä ehdotukset säilyttää nykyiset käsittelyvalinnat. Lataa säännöt, muokkaa tai lisää sääntöjä ja tallenna ne. Päivitä sitten ehdotukset. Manuaalinen profiili ei ehdota kenttiä.</p>
       <p>Valitse .json- tai .xlsx-tiedosto. Käytä Hae kenttää -hakua löytääksesi haluamasi kentät. Valitse ehdotukset ottaa käyttöön automaattiset ehdotukset. Valitse kaikki merkitsee kaikki kentät ja Tyhjennä poistaa valinnat. Valitse myös sellaiset kentät, joita ohjelma ei ehdota. Excelissä ensimmäinen rivi toimii otsikkorivinä. Ehdotuksia annetaan myös opiskelija- ja henkilöstökentille, vapaalle tekstille sekä teollisuuden tunnisteille. Tarkista sisältö ja valitse Tag-kentälle tarvittaessa osittainen pseudonymisointi.</p>
      </details>
      <details><summary>3. Käsittelymenetelmät</summary>

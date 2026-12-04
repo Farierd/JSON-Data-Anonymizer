@@ -1,0 +1,263 @@
+{
+    "version": 1,
+    "rules": [
+        {
+            "fields": [
+                "opiskelija",
+                "student"
+            ],
+            "prefix": "Opiskelija",
+            "description": "Mahdollinen opiskelijatieto",
+            "group": "personal",
+            "match": "exact",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "tyontekija",
+                "employee",
+                "employeenumber"
+            ],
+            "prefix": "Henkilo",
+            "description": "Mahdollinen henkilöstötieto",
+            "group": "personal",
+            "match": "exact",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "lisatieto",
+                "lisatiedot",
+                "kommentti",
+                "huomautus",
+                "notes",
+                "comment",
+                "description"
+            ],
+            "prefix": "Lisatieto",
+            "description": "Vapaa teksti – tarkista sisältö",
+            "group": "text",
+            "match": "exact",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "mittariid",
+                "meterid"
+            ],
+            "prefix": "Mittari",
+            "description": "Mahdollinen mittaritunniste",
+            "group": "industry",
+            "match": "exact",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "laiteid",
+                "deviceid"
+            ],
+            "prefix": "Laite",
+            "description": "Mahdollinen laitetunniste",
+            "group": "industry",
+            "match": "exact",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "laitosid",
+                "plantid"
+            ],
+            "prefix": "Laitos",
+            "description": "Mahdollinen laitostunniste",
+            "group": "industry",
+            "match": "exact",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "sensorid",
+                "sensoriid",
+                "anturiid"
+            ],
+            "prefix": "Sensori",
+            "description": "Mahdollinen sensoritunniste",
+            "group": "industry",
+            "match": "exact",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "kohdeid",
+                "locationid"
+            ],
+            "prefix": "Paikka",
+            "description": "Mahdollinen kohdetunniste",
+            "group": "industry",
+            "match": "exact",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "tag"
+            ],
+            "prefix": "Tag",
+            "description": "Mahdollinen tag-tunniste – tarkista käsittelymenetelmä",
+            "group": "industry",
+            "match": "exact",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "etunimi",
+                "firstname",
+                "givenname"
+            ],
+            "prefix": "Nimi",
+            "description": "Kentän nimi",
+            "group": "personal",
+            "match": "suffix",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "sukunimi",
+                "lastname",
+                "surname",
+                "familyname"
+            ],
+            "prefix": "Sukunimi",
+            "description": "Kentän nimi",
+            "group": "personal",
+            "match": "suffix",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "email",
+                "sahkoposti",
+                "sposti"
+            ],
+            "prefix": "Sposti",
+            "description": "Kentän nimi",
+            "group": "personal",
+            "match": "suffix",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "hetu",
+                "henkilotunnus",
+                "personalidentitycode"
+            ],
+            "prefix": "Hetu",
+            "description": "Kentän nimi",
+            "group": "personal",
+            "match": "suffix",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "puhelin",
+                "phone",
+                "mobile"
+            ],
+            "prefix": "Puhelin",
+            "description": "Kentän nimi",
+            "group": "personal",
+            "match": "suffix",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "opiskelijanumero",
+                "studentid",
+                "studentnumber"
+            ],
+            "prefix": "Opiskelija",
+            "description": "Kentän nimi",
+            "group": "personal",
+            "match": "suffix",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "henkilostonumero",
+                "employeeid"
+            ],
+            "prefix": "Henkilo",
+            "description": "Kentän nimi",
+            "group": "personal",
+            "match": "suffix",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "osoite",
+                "address"
+            ],
+            "prefix": "Osoite",
+            "description": "Kentän nimi",
+            "group": "personal",
+            "match": "suffix",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "kaupunki",
+                "city",
+                "postinumero",
+                "postalcode"
+            ],
+            "prefix": "Sijainti",
+            "description": "Kentän nimi",
+            "group": "personal",
+            "match": "suffix",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "syntymaaika",
+                "birthdate",
+                "dateofbirth"
+            ],
+            "prefix": "Syntyma",
+            "description": "Kentän nimi",
+            "group": "personal",
+            "match": "suffix",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "nimi",
+                "fullname",
+                "name"
+            ],
+            "prefix": "Nimi",
+            "description": "Kentän nimi",
+            "group": "personal",
+            "match": "suffix",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "hostname"
+            ],
+            "prefix": "Host",
+            "description": "Mahdollinen palvelinnimi",
+            "group": "it",
+            "match": "exact",
+            "enabled": true
+        },
+        {
+            "fields": [
+                "ip_address",
+                "ip_osoite"
+            ],
+            "prefix": "IP",
+            "description": "Mahdollinen IP-osoite",
+            "group": "it",
+            "match": "exact",
+            "enabled": true
+        }
+    ]
+}
