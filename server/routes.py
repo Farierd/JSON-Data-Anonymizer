@@ -7,6 +7,8 @@ from core.preview import display_sample
 from core.conversion import convert
 
 def handle(req):
+    if not isinstance(req, dict) or req.get('action') not in ('inspect', 'convert', 'mask', 'restore', 'preview'):
+        raise ValueError('Tuntematon toiminto.')
     ext = req['ext']
     data = parse(base64.b64decode(req['data'], validate=True), ext)
     if req['action'] == 'convert':

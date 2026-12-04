@@ -55,3 +55,11 @@ Palautustiedosto on salaamaton. Älä käytä oikeita henkilötietoja ennen orga
 - V8.1:n käyttöliittymä säilytetty; vain kenttälistaus vaihdettu v9.0 Preview -version avattaviin kortteihin.
 - Osittaisen pseudonymisoinnin asetukset kahden sarakkeen ruudukossa, kapealla näytöllä yhdessä sarakkeessa.
 - Palautettavuutta koskeva huomautus ja käyttöohjeet päivitetty. Ei uusia riippuvuuksia.
+
+## v8.3 – tunnistuksen ja validoinnin parannukset
+
+- Korjattu opiskelija-, lisätieto- ja mittaritunnisteiden tunnistus sekä tuntemattoman rajapintatoiminnon hyväksyminen.
+- Lisätty suomen- ja englanninkielisiä tunnistussääntöjä henkilöstölle, vapaalle tekstille ja teollisuuden tunnisteille. Uudet säännöt kohdistuvat kentän nimeen, eivät sen yläpolkuun.
+- Lisätty 22 testiä. Kaikki 69 testiä läpäisty; Python-rivikattavuus 77.6 %.
+- Käyttöliittymän rakenne, käsittelymenetelmät ja riippuvuudet säilytetty. Käyttöohjeet päivitetty.
+- Selain-, Windows- ja kattavaa tietoturvatestausta ei tehty.

@@ -1,4 +1,4 @@
-# DataMask 8.2 – käyttöohje
+# DataMask 8.3 – käyttöohje
 
 DataMask on paikallinen selainohjelma JSON- ja XLSX-aineistojen pseudonymisointiin ja tiedostomuunnoksiin.
 
@@ -59,3 +59,7 @@ Lisää käyttöohjeita löydät ohjelman Ohjeet-välilehdeltä.
 ## Osittainen pseudonymisointi
 
 Valitse Tag-kenttä ja menetelmä Osittainen pseudonymisointi. Anna tunnistesana Kohde, erotin ` - `, käsiteltäväksi osaksi ennen erotinta ja erottimeksi ensimmäinen. Esikatsele ja tallenna. Sama kohde saa saman tunnisteen samalla palautuskartalla. Puuttuva erotin tai muu kuin tekstiarvo keskeyttää käsittelyn (null ohitetaan). Palautus edellyttää muuttumatonta koko käsiteltyä arvoa. Säilytetty osa voi edelleen sisältää luottamuksellisia tietoja.
+
+### Automaattiset ehdotukset
+
+Tunnistus ehdottaa myös opiskelija- ja henkilöstökenttiä, vapaata tekstiä sekä mittari-, laite-, laitos-, sensori- ja Tag-tunnisteita. Tarkista ehdotukset ja menetelmä ennen käsittelyä: Tag-kentälle voit valita osittaisen pseudonymisoinnin. Ehdotus ei todista tiedon olevan luottamuksellinen.
