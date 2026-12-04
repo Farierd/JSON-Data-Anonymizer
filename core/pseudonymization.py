@@ -6,11 +6,14 @@ from handlers.files import label, leaves
 
 def process(data, ext, fields, mapping, restore, digits):
     reverse = {}
+    segment_tokens = set()
     for k, t in mapping.items():
         pair = json.loads(k)
         if not isinstance(pair, list) or len(pair) not in (2, 3) or (not isinstance(pair[0], str)) or (not isinstance(t, str)) or (t in reverse):
             raise ValueError('Virheellinen palautustiedosto.')
         reverse[t] = pair[1]
+        if len(pair) == 3 and pair[2] == "partial":
+            segment_tokens.add(t)
     occupied = {v for _, v in leaves(data, ext) if isinstance(v, str)}
     if not restore and occupied.intersection(reverse):
         raise ValueError('Aineistossa on jo palautustiedoston tunnisteita.')
@@ -44,7 +47,7 @@ def process(data, ext, fields, mapping, restore, digits):
     def change(v, path):
         nonlocal created, reused
         if restore:
-            if isinstance(v, str) and v in reverse:
+            if isinstance(v, str) and v in reverse and v not in segment_tokens:
                 counts['restore'] += 1
                 used.add(v)
                 return reverse[v]
@@ -55,6 +58,45 @@ def process(data, ext, fields, mapping, restore, digits):
         method = rule['method']
         if v is None and method != 'remove':
             return v
+        if method == 'partial':
+            if not isinstance(v, str):
+                raise ValueError('Osittainen pseudonymisointi vaatii tekstiarvon.')
+            separator = rule['separator']
+            split = v.partition(separator) if rule['occurrence'] == 'first' else v.rpartition(separator)
+            left, found, right = split
+            if not found or not (left if rule['part'] == 'first' else right):
+                raise ValueError('Erotin tai käsiteltävä osa puuttuu kentästä: ' + path)
+            segment = left if rule['part'] == 'first' else right
+            prefix = rule['value']
+            key = json.dumps([prefix, segment, 'partial'], ensure_ascii=False)
+            full_key = json.dumps([prefix, v, 'partial-full:' + json.dumps([separator, rule['part'], rule['occurrence']])], ensure_ascii=False)
+            if full_key in mapping:
+                reused += 1
+                used.add(mapping[key])
+                counts[method] += 1
+                return mapping[full_key]
+            existing = key in mapping
+            for _ in range(10000):
+                token = mapping[key] if existing else prefix + str(secrets.randbelow(10 ** digits)).zfill(digits)
+                result = token + found + right if rule['part'] == 'first' else left + found + token
+                if (existing or (token not in reverse and token not in occupied)) and result not in reverse and result not in occupied:
+                    break
+                if existing:
+                    raise ValueError('Osittainen tunniste törmää olemassa olevaan arvoon.')
+            else:
+                raise ValueError('Tunnisteet loppuivat.')
+            if not existing:
+                mapping[key] = token
+                reverse[token] = segment
+                segment_tokens.add(token)
+                created += 1
+            else:
+                reused += 1
+            mapping[full_key] = result
+            reverse[result] = v
+            used.add(token)
+            counts[method] += 1
+            return result
         if method not in ('random', 'sequence'):
             result = irreversible(v, rule)
             if result is removed or result != v:

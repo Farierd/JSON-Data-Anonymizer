@@ -1,4 +1,4 @@
-# DataMask 8.0 – käyttöohje
+# DataMask 8.1 – käyttöohje
 
 DataMask on paikallinen selainohjelma JSON- ja XLSX-aineistojen pseudonymisointiin ja tiedostomuunnoksiin.
 
@@ -55,3 +55,7 @@ Valitse Vihreä vaalea, Harmaa tumma tai Automaattinen. Automaattinen seuraa kä
 - JSONin rakenne ja arvotyypit palautuvat, eivät alkuperäiset välilyönnit.
 
 Lisää käyttöohjeita löydät ohjelman Ohjeet-välilehdeltä.
+
+## Osittainen pseudonymisointi
+
+Valitse Tag-kenttä ja menetelmä Osittainen pseudonymisointi. Anna tunnistesana Kohde, erotin ` - `, käsiteltäväksi osaksi ennen erotinta ja erottimeksi ensimmäinen. Esikatsele ja tallenna. Sama kohde saa saman tunnisteen samalla palautuskartalla. Puuttuva erotin tai muu kuin tekstiarvo keskeyttää käsittelyn (null ohitetaan). Palautus edellyttää muuttumatonta koko käsiteltyä arvoa. Säilytetty osa voi edelleen sisältää luottamuksellisia tietoja.
