@@ -2,13 +2,17 @@ import base64
 import time
 from handlers.files import LIMIT, parse, leaves
 from core.pseudonymization import process
-from core.detection import suggest
+from core.detection import suggest, load_rules, save_rules, PROFILES
 from core.preview import display_sample
 from core.conversion import convert
 
 def handle(req):
-    if not isinstance(req, dict) or req.get('action') not in ('inspect', 'convert', 'mask', 'restore', 'preview'):
+    if not isinstance(req, dict) or req.get('action') not in ('inspect', 'convert', 'mask', 'restore', 'preview', 'detection_get', 'detection_save'):
         raise ValueError('Tuntematon toiminto.')
+    if req['action'] == 'detection_get':
+        return load_rules()
+    if req['action'] == 'detection_save':
+        return save_rules(req.get('config'))
     ext = req['ext']
     data = parse(base64.b64decode(req['data'], validate=True), ext)
     if req['action'] == 'convert':
@@ -23,7 +27,11 @@ def handle(req):
             if v is not None and len(bucket) < 100:
                 bucket.append(v)
         fields = sorted(samples)
-        suggestions = {p: r for p in fields if (r := suggest(p, samples[p]))}
+        profile = req.get('detection_profile', 'all')
+        if profile not in PROFILES:
+            raise ValueError('Tuntematon tunnistusprofiili.')
+        config = load_rules()
+        suggestions = {p: r for p in fields if (r := suggest(p, samples[p], profile, config))}
         if ext == '.xlsx':
             data.close()
         return {'fields': fields, 'suggestions': suggestions}

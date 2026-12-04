@@ -63,3 +63,7 @@ Palautustiedosto on salaamaton. Älä käytä oikeita henkilötietoja ennen orga
 - Lisätty 22 testiä. Kaikki 69 testiä läpäisty; Python-rivikattavuus 77.6 %.
 - Käyttöliittymän rakenne, käsittelymenetelmät ja riippuvuudet säilytetty. Käyttöohjeet päivitetty.
 - Selain-, Windows- ja kattavaa tietoturvatestausta ei tehty.
+
+## v8.4 – Automaattisen tunnistuksen hallinta
+
+Kenttänimisäännöt siirrettiin validoituun config/detection_rules.json-tiedostoon. Lisättiin paikallinen sääntöeditori, ryhmät, tunnistusprofiilit, atominen tallennus ja IT-tunnisteita. Arvomuotojen tunnistus säilyi Pythonissa. Säännöt käsitellään tiedostojärjestyksessä; ensimmäinen osuma voittaa. Ei uusia riippuvuuksia. Selain- ja Windows-testaus jäävät avoimiksi.

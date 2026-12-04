@@ -1,4 +1,4 @@
-# DataMask 8.3 – käyttöohje
+# DataMask 8.4 – käyttöohje
 
 DataMask on paikallinen selainohjelma JSON- ja XLSX-aineistojen pseudonymisointiin ja tiedostomuunnoksiin.
 
@@ -63,3 +63,7 @@ Valitse Tag-kenttä ja menetelmä Osittainen pseudonymisointi. Anna tunnistesana
 ### Automaattiset ehdotukset
 
 Tunnistus ehdottaa myös opiskelija- ja henkilöstökenttiä, vapaata tekstiä sekä mittari-, laite-, laitos-, sensori- ja Tag-tunnisteita. Tarkista ehdotukset ja menetelmä ennen käsittelyä: Tag-kentälle voit valita osittaisen pseudonymisoinnin. Ehdotus ei todista tiedon olevan luottamuksellinen.
+
+## Automaattisen tunnistuksen asetukset
+
+Avaa Kentät ja käsittelymenetelmät -kohdan tunnistusasetukset. Valitse tunnistusprofiili ennen aineiston lataamista tai paina Päivitä ehdotukset. Nykyiset käsittelyvalinnat eivät muutu. Lataa säännöt, muokkaa kenttänimiä, tunnistesanaa, kuvausta, ryhmää ja vastaavuutta tai lisää oma sääntö. Käytössä-valinta ottaa säännön käyttöön tai pois. Tallenna säännöt ja päivitä ehdotukset. Säännöt tallentuvat paikalliseen config/detection_rules.json-tiedostoon. Henkilötietojen muototunnistus toimii edelleen Kaikki- ja Henkilötiedot-profiileissa.
