@@ -20,67 +20,65 @@ function lock(v) {
 function example(f) {
     return ({ partial: 'Osittainen tunniste – katso esikatselu', mask: 'M****', fixed: f.prefix, remove: 'Poistetaan', empty: 'Tyhjä', keep: 'Ei muuteta', sequence: f.prefix + '1'.padStart(+q('#digits').value, '0'), random: f.prefix + '1234567890123456'.slice(0, +q('#digits').value) })[f.method];
 }
+const expandedFields = new WeakSet();
 function render() {
-    q('#rows').replaceChildren();
+    const list = q('#rows');
+    list.replaceChildren();
     for (const f of fields) {
-        if (!f.name.toLowerCase().includes(q('#search').value.toLowerCase()))
-            continue;
-        let tr = document.createElement('tr'), cells = Array.from({ length: 6 }, () => tr.appendChild(document.createElement('td'))), c = document.createElement('input'), p = document.createElement('input');
-        c.type = 'checkbox';
-        c.checked = f.on;
+        if (!f.name.toLowerCase().includes(q('#search').value.toLowerCase())) continue;
+        const card = document.createElement('article');
+        card.className = 'field-card';
+        const head = document.createElement('div');
+        head.className = 'field-head';
+        const c = document.createElement('input');
+        c.type = 'checkbox'; c.checked = f.on; c.disabled = busy;
         c.setAttribute('aria-label', f.name);
-        p.type = 'text';
-        p.value = f.prefix;
-        p.disabled = !f.on || busy;
-        p.setAttribute('aria-label', 'Tunnistesana ' + f.name);
-        cells[0].append(c);
-        cells[1].textContent = f.name;
-        cells[2].textContent = f.suggestion?.reason || 'Ei ehdotusta';
-        const method = document.createElement('select');
-        for (const [value, label] of Object.entries({ random: 'Satunnainen (palautettava)', sequence: 'Juokseva (palautettava)', partial: 'Osittainen pseudonymisointi', mask: 'Peitä (ei palautusta)', fixed: 'Vakioarvo (ei palautusta)', remove: 'Poista (ei palautusta)', empty: 'Tyhjennä (ei palautusta)', keep: 'Säilytä' })) {
-            method.add(new Option(label, value));
+        const info = document.createElement('div');
+        const name = document.createElement('strong'); name.textContent = f.name;
+        const hint = document.createElement('small');
+        hint.textContent = f.suggestion?.reason || 'Ei ehdotusta';
+        info.append(name, hint);
+        const toggle = document.createElement('button');
+        const open = expandedFields.has(f);
+        toggle.textContent = open ? 'Sulje asetukset' : 'Asetukset';
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.disabled = busy;
+        toggle.onclick = () => { if (open) expandedFields.delete(f); else expandedFields.add(f); render(); };
+        head.append(c, info, toggle); card.append(head);
+        const body = document.createElement('div'); body.className = 'field-settings'; body.hidden = !open;
+        function control(title, el) {
+            const label = document.createElement('label');
+            label.textContent = title; label.append(el); body.append(label);
         }
-        method.value = f.method;
-        method.disabled = !f.on || busy;
-        method.setAttribute('aria-label', 'Menetelmä ' + f.name);
+        const method = document.createElement('select');
+        for (const [value, label] of Object.entries({ random: 'Satunnainen (palautettava)', sequence: 'Juokseva (palautettava)', partial: 'Osittainen pseudonymisointi', mask: 'Peitä (ei palautusta)', fixed: 'Vakioarvo (ei palautusta)', remove: 'Poista (ei palautusta)', empty: 'Tyhjennä (ei palautusta)', keep: 'Säilytä' })) method.add(new Option(label, value));
+        method.value = f.method; method.disabled = !f.on || busy;
         method.onchange = () => { f.method = method.value; render(); };
-        cells[3].append(method);
-        p.disabled = !f.on || busy || !['random', 'sequence', 'fixed', 'partial'].includes(f.method);
-        cells[4].append(p);
+        control('Käsittelymenetelmä', method);
+        const p = document.createElement('input'); p.type = 'text'; p.value = f.prefix;
+        p.disabled = !f.on || busy;
+        if (['random','sequence','fixed','partial'].includes(f.method)) control(f.method === 'fixed' ? 'Vakioarvo' : 'Tunnistesana', p);
         if (f.method === 'partial') {
-            const separator = document.createElement('input');
-            separator.value = f.separator ?? ' - ';
-            separator.setAttribute('aria-label', 'Erotin ' + f.name);
-            separator.placeholder = 'Erotin';
-            separator.disabled = !f.on || busy;
+            const separator = document.createElement('input'); separator.type = 'text';
+            separator.value = f.separator ?? ' - '; separator.disabled = !f.on || busy;
             separator.oninput = () => { f.separator = separator.value; preview(); };
-            cells[4].append(document.createTextNode('Erotin'), separator);
-            for (const [key, title, labels] of [
-                ['part', 'Käsiteltävä osa', ['Ennen erotinta', 'Erottimen jälkeen']],
-                ['occurrence', 'Erottimen sijainti', ['Ensimmäinen erotin', 'Viimeinen erotin']]
-            ]) {
+            control('Erotin', separator);
+            for (const [key, title, labels] of [['part','Käsiteltävä osa',['Ennen erotinta','Erottimen jälkeen']],['occurrence','Erottimen sijainti',['Ensimmäinen erotin','Viimeinen erotin']]]) {
                 const select = document.createElement('select');
-                select.add(new Option(labels[0], 'first'));
-                select.add(new Option(labels[1], 'last'));
-                select.value = f[key] ?? 'first';
-                select.disabled = !f.on || busy;
-                select.setAttribute('aria-label', title + ' ' + f.name);
+                select.add(new Option(labels[0], 'first')); select.add(new Option(labels[1], 'last'));
+                select.value = f[key] ?? 'first'; select.disabled = !f.on || busy;
                 select.onchange = () => { f[key] = select.value; preview(); };
-                cells[4].append(select);
+                control(title, select);
             }
         }
-        cells[5].textContent = f.on ? example(f) : 'Ei muuteta';
-        c.onchange = () => {
-            f.on = c.checked;
-            render();
-        };
-        p.oninput = () => {
-            f.prefix = p.value;
-            cells[5].textContent = example(f);
-            preview();
-        };
-        q('#rows').append(tr);
+        const sample = document.createElement('div'); sample.className = 'field-example';
+        const updateSample = () => { sample.textContent = f.on ? method.selectedOptions[0].textContent + ' · ' + example(f) : 'Ei muuteta'; };
+        updateSample();
+        p.oninput = () => { f.prefix = p.value; updateSample(); preview(); };
+        c.onchange = () => { f.on = c.checked; if (f.on) expandedFields.add(f); render(); };
+        card.append(body, sample); list.append(card);
     }
+    if (!list.children.length) { const empty = document.createElement('p'); empty.className = 'empty-state'; empty.textContent = fields.length ? 'Hakua vastaavia kenttiä ei löytynyt.' : 'Valitse aineisto nähdäksesi kentät.'; list.append(empty); }
     q('#count').textContent = fields.filter(f => f.on).length + ' / ' + fields.length + ' valittu';
     preview();
 }
