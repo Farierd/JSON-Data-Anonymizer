@@ -5,7 +5,7 @@
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
   <meta content="__TOKEN__" name="token"/>
   <title>
-   DataMask 8.1
+   DataMask 8.2
   </title>
   <link href="/themes.css" rel="stylesheet"/>
   <link href="/style.css" rel="stylesheet"/>
@@ -20,7 +20,7 @@
     <h1>
      DataMask
      <small>
-      8.1
+      8.2
      </small>
     </h1>
     <span>
@@ -98,35 +98,8 @@
       <span id="count">
       </span>
      </div>
-     <p class="warn">Vain satunnainen ja juokseva tunniste ovat palautettavissa. Excelissä poistaminen tyhjentää solun, ei saraketta. Kaavat ja otsikot säilyvät.</p>
-     <div class="scroll">
-      <table>
-       <thead>
-        <tr>
-         <th>
-          Valitse
-         </th>
-         <th>
-          Kenttä
-         </th>
-         <th>
-          Tunnistus
-         </th>
-         <th>
-          Menetelmä
-         </th>
-         <th>
-          Tunnistesana / vakioarvo
-         </th>
-         <th>
-          Esimerkki
-         </th>
-        </tr>
-       </thead>
-       <tbody id="rows">
-       </tbody>
-      </table>
-     </div>
+     <p class="warn">Satunnainen, juokseva ja osittainen pseudonymisointi ovat palautettavissa. Excelissä poistaminen tyhjentää solun, ei saraketta. Kaavat ja otsikot säilyvät.</p>
+     <div id="rows" class="field-list"></div>
      <label>
       Numerosarjan pituus
       <select id="digits">
@@ -215,7 +188,7 @@
      <h3>DataMask – käyttöopas</h3>
      <p>DataMask käsittelee JSON- ja Excel-aineistoja paikallisesti. Voit korvata tunnistetietoja palautettavilla tunnisteilla tai poistaa tietoja pysyvästi. Säilytä aina alkuperäinen tiedosto erillään.</p>
      <details open><summary>1. Pikaohje: käsittele ensimmäinen aineisto</summary>
-      <ol><li>Avaa Käsittele aineistoa ja valitse tai pudota JSON- tai XLSX-tiedosto.</li><li>Valitse käsiteltävät kentät ja menetelmät.</li><li>Anna tarvittavat tunnistesanat tai vakioarvot.</li><li>Paina Esikatsele ja tarkista tulos.</li><li>Anna tulostiedoston nimi ja paina Satunnaista ja tallenna.</li><li>Lataa tulos ja tarvittaessa palautustiedosto sekä raportti.</li></ol>
+      <ol><li>Avaa Käsittele aineistoa ja valitse tai pudota JSON- tai XLSX-tiedosto.</li><li>Valitse käsiteltävät kentät ja avaa kentän Asetukset. Valitse menetelmä ja sulje asetukset tarvittaessa.</li><li>Anna tarvittavat tunnistesanat tai vakioarvot.</li><li>Paina Esikatsele ja tarkista tulos.</li><li>Anna tulostiedoston nimi ja paina Satunnaista ja tallenna.</li><li>Lataa tulos ja tarvittaessa palautustiedosto sekä raportti.</li></ol>
      </details>
      <details><summary>2. Aineiston valinta ja kenttien tunnistus</summary>
       <p>Valitse .json- tai .xlsx-tiedosto. Käytä Hae kenttää -hakua löytääksesi haluamasi kentät. Valitse ehdotukset ottaa käyttöön automaattiset ehdotukset. Valitse kaikki merkitsee kaikki kentät ja Tyhjennä poistaa valinnat. Valitse myös sellaiset kentät, joita ohjelma ei ehdota. Excelissä ensimmäinen rivi toimii otsikkorivinä.</p>

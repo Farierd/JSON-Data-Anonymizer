@@ -1,4 +1,4 @@
-# DataMask 8.1 – käyttöohje
+# DataMask 8.2 – käyttöohje
 
 DataMask on paikallinen selainohjelma JSON- ja XLSX-aineistojen pseudonymisointiin ja tiedostomuunnoksiin.
 
@@ -16,7 +16,7 @@ Jatkossa voit käyttää Kaynnista.bat-tiedostoa. Selain avautuu automaattisesti
 
 1. Avaa Käsittele aineistoa ja valitse JSON- tai XLSX-tiedosto.
 2. Tarkista kaikki löydetyt kentät. Voit ottaa automaattiset ehdotukset käyttöön Valitse ehdotukset -painikkeella.
-3. Valitse kenttäkohtaiset käsittelymenetelmät ja tunnistesanat. Valitse tarvittaessa aiempi palautustiedosto.
+3. Valitse kentät ja avaa kunkin kentän Asetukset. Valitse käsittelymenetelmä ja tunnistesana. Sulje asetukset tarvittaessa. Valitse tarvittaessa aiempi palautustiedosto.
 4. Esikatsele tulosta. Esikatselu näyttää rajatun otoksen todellisesta käsittelytuloksesta. Asetusten muuttaminen mitätöi esikatselun.
 5. Suorita käsittely ja lataa tulos sekä palautustiedosto.
 

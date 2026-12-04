@@ -321,3 +321,25 @@ main { margin: 0 auto; }
 #helppanel p, #helppanel li { line-height: 1.65; }
 #helppanel li { margin: 6px 0; }
 #helppanel pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Field cards only */
+.field-list { display: grid; gap: 12px; margin: 18px 0; }
+.field-card { border: 1px solid var(--border); border-radius: 12px; background: var(--bg); padding: 16px; min-width: 0; }
+.field-head { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 12px; }
+.field-head strong { display: block; overflow-wrap: anywhere; }
+.field-head small { display: block; color: var(--muted); }
+.field-head input { width: 18px; height: 18px; }
+.field-settings { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 16px; border-top: 1px solid var(--border); margin-top: 14px; padding-top: 10px; }
+.field-settings label { margin: 0; font-size: 13px; color: var(--muted); }
+.field-settings input, .field-settings select { display: block; width: 100%; max-width: none; margin-top: 6px; }
+.field-example { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--soft); color: var(--accent); overflow-wrap: anywhere; font-size: 13px; }
+.empty-state { padding: 20px; text-align: center; color: var(--muted); }
+
+.field-settings[hidden] { display: none; }
+.field-settings label { min-width: 0; }
+.field-settings input[type=text] { max-width: none; }
+@media (max-width: 700px) {
+    .field-settings { grid-template-columns: 1fr; }
+    .field-head { grid-template-columns: auto minmax(0, 1fr); }
+    .field-head button { grid-column: 2; justify-self: start; }
+}

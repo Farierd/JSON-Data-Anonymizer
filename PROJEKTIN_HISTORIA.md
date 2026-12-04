@@ -49,3 +49,9 @@ Palautustiedosto on salaamaton. Älä käytä oikeita henkilötietoja ennen orga
 - Ensimmäinen tai viimeinen erotin, käsiteltävä osa, profiilit ja raportointi.
 - Palautus kokonaisen käsitellyn arvon perusteella.
 - Käyttöohjeet ja regressiotestit päivitetty.
+
+## v8.2
+
+- V8.1:n käyttöliittymä säilytetty; vain kenttälistaus vaihdettu v9.0 Preview -version avattaviin kortteihin.
+- Osittaisen pseudonymisoinnin asetukset kahden sarakkeen ruudukossa, kapealla näytöllä yhdessä sarakkeessa.
+- Palautettavuutta koskeva huomautus ja käyttöohjeet päivitetty. Ei uusia riippuvuuksia.
